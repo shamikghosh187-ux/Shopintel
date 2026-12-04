@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -236,7 +236,7 @@ export default function Home() {
                 href="#approach"
                 key={category.name}
                 data-reveal
-                style={{ "--reveal-delay": index * 70 + "ms" } as React.CSSProperties}
+                style={{ "--reveal-delay": index * 70 + "ms" } as CSSProperties & { "--reveal-delay": string }}
               >
                 <div className="category-card-top">
                   <span>{category.number} / 06</span>
@@ -296,7 +296,7 @@ export default function Home() {
           {principles.map((principle, index) => {
             const Icon = principle.icon;
             return (
-              <article className="principle-row" key={principle.number} data-reveal style={{ "--reveal-delay": index * 90 + "ms" } as React.CSSProperties}>
+              <article className="principle-row" key={principle.number} data-reveal style={{ "--reveal-delay": index * 90 + "ms" } as CSSProperties & { "--reveal-delay": string }}>
                 <span className="principle-number">{principle.number}</span>
                 <span className="principle-icon"><Icon size={22} strokeWidth={1.5} /></span>
                 <div className="principle-text"><h3>{principle.title}</h3><p>{principle.text}</p></div>
