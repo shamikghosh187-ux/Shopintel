@@ -2,18 +2,19 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ShopIntel — A clearer way to shop",
+  title: "ShopIntel — Shop Smarter. Live Better.",
   description:
-    "Discover thoughtfully, understand your options and make more confident shopping decisions with ShopIntel.",
+    "Discover categories, compare options and make more confident shopping decisions with ShopIntel.",
   applicationName: "ShopIntel",
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    shortcut: ["/icon.svg"],
+    icon: [{ url: "/icon.svg?v=2", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg?v=2"],
+    apple: [{ url: "/icon.svg?v=2" }],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#102d4d",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
