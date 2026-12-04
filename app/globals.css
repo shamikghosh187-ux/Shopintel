@@ -200,7 +200,7 @@ main { overflow: hidden; }
 .button-light:hover { transform: translateY(-3px); box-shadow: 0 12px 24px #102d4d2b; }
 .closing-side { position: relative; z-index: 2; width: 230px; height: 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px solid #ffffff35; border-radius: 50%; color: #c5e9d2; }
 .closing-side::before, .closing-side::after { content: ''; position: absolute; inset: 14px; border: 1px solid #ffffff24; border-radius: 50%; }
-.closing-side::after { inset: -13px; border-style: dashed; border-color: #ffffff28; animation: orbit-spin 48s linear infinite; }
+.closing-side::after { inset: -13px; border-style: dashed; border-color: #ffffff28; animation: ring-spin 48s linear infinite; }
 .closing-side span { font: 800 66px/.95 var(--display); letter-spacing: -.1em; }
 .closing-side i { font-size: 6px; font-style: normal; font-weight: 800; letter-spacing: .19em; }
 
@@ -220,6 +220,7 @@ main { overflow: hidden; }
 @keyframes title-arrive { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes underline-arrive { to { transform: scaleX(1); } }
 @keyframes orbit-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes ring-spin { to { transform: rotate(360deg); } }
 @keyframes pulse-glow { 0%, 100% { opacity: .55; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.12); } }
 @keyframes float-note { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes ticker-scroll { to { transform: translateX(-50%); } }
