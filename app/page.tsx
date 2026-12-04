@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import {
   ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown,
   CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart,
@@ -24,10 +24,9 @@ const benefits = [
 
 function BrandMark() {
   return (
-    <svg viewBox="0 0 40 54" role="img" aria-label="ShopIntel symbol" xmlns="http://www.w3.org/2000/svg">
-
-      <path d="M 35.50,3.00 Q 37.00,0.00 29.50,0.00 Q 22.00,0.00 15.00,3.50 Q 8.00,7.00 7.00,8.00 Q 6.00,9.00 5.00,9.00 Q 4.00,9.00 2.50,10.50 Q 1.00,12.00 0.50,13.50 Q 0.00,15.00 0.50,18.50 Q 1.00,22.00 2.50,23.50 Q 4.00,25.00 11.50,28.50 Q 19.00,32.00 19.00,31.00 Q 19.00,30.00 17.50,28.50 Q 16.00,27.00 14.00,23.50 Q 12.00,20.00 12.00,18.50 Q 12.00,17.00 13.00,16.00 Q 14.00,15.00 16.00,14.50 Q 18.00,14.00 20.50,12.50 Q 23.00,11.00 24.00,11.00 Q 25.00,11.00 29.50,8.50 Q 34.00,6.00 35.50,3.00 Z" fill="#08294f" />
-      <path d="M 38.50,32.00 Q 38.00,31.00 36.00,29.00 Q 34.00,27.00 26.50,23.50 Q 19.00,20.00 20.50,23.00 Q 22.00,26.00 24.00,28.50 Q 26.00,31.00 26.50,33.00 Q 27.00,35.00 25.50,36.50 Q 24.00,38.00 14.00,42.50 Q 4.00,47.00 3.00,48.00 Q 2.00,49.00 1.50,51.00 Q 1.00,53.00 8.50,53.00 Q 16.00,53.00 26.50,47.50 Q 37.00,42.00 38.00,40.00 Q 39.00,38.00 39.00,35.50 Q 39.00,33.00 38.50,32.00 Z" fill="#398668" />
+    <svg viewBox="0 0 56 60" role="img" aria-label="ShopIntel symbol" xmlns="http://www.w3.org/2000/svg">
+      <path d="M42 3 C34 2 23 2 16 6 L8 13 C3 16 4 23 8 26 L24 35 C20 28 16 24 17 20 C17 16 26 13 36 11 C39 10 42 7 42 3 Z" fill="#08234a" />
+      <path d="M43 34 C40 30 33 27 25 23 C28 29 32 35 32 38 C31 41 21 46 9 50 C5 52 5 56 9 56 L21 56 C29 53 36 49 39 47 L44 42 C47 39 46 36 43 34 Z" fill="#398668" />
     </svg>
   );
 }
@@ -35,6 +34,30 @@ function BrandMark() {
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    const revealItems = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      revealItems.forEach((item) => item.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -28px 0px" },
+    );
+
+    revealItems.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, []);
+
   const filteredCategories = useMemo(
     () => categories.filter((category) =>
       (category.name + " " + category.note).toLowerCase().includes(query.trim().toLowerCase())
@@ -77,7 +100,7 @@ export default function Home() {
       </header>
 
       <section className="hero-section">
-        <div className="hero-copy">
+        <div className="hero-copy" data-reveal>
           <div className="hero-pill"><span className="sparkle">✦</span> Smarter Shopping Experience</div>
           <h1>Shop Smarter.<br /><em>Live Better.</em></h1>
           <p>Discover the options that fit your life, compare what matters and make confident choices — all in one place.</p>
@@ -97,7 +120,7 @@ export default function Home() {
             <span><CheckCircle2 size={18} /> Choose confidently</span>
           </div>
         </div>
-        <div className="hero-visual" role="img" aria-label="A curated collection of fashion, footwear, electronics and accessories">
+        <div className="hero-visual" data-reveal role="img" aria-label="A curated collection of fashion, footwear, electronics and accessories">
           <div className="hero-visual-glow" />
           <div className="hero-image" />
           <div className="hero-caption"><span>THE SHOPINTEL EDIT</span><span>DISCOVER / COMPARE / CHOOSE</span></div>
@@ -106,7 +129,7 @@ export default function Home() {
       </section>
 
       <section className="categories-section" id="categories">
-        <div className="section-heading">
+        <div className="section-heading" data-reveal>
           <div>
             <span className="section-kicker">EXPLORE WHAT YOU LOVE</span>
             <h2>Find your category.</h2>
@@ -115,7 +138,7 @@ export default function Home() {
         </div>
         <div className="category-grid">
           {filteredCategories.map((category, index) => (
-            <a className="category-card" href="#approach" key={category.name} style={{ "--tile-position": category.position, "--card-delay": index * 65 + "ms" } as CSSProperties & { "--tile-position": string; "--card-delay": string }}>
+            <a className="category-card" data-reveal href="#approach" key={category.name} style={{ "--tile-position": category.position, "--card-delay": index * 65 + "ms" } as CSSProperties & { "--tile-position": string; "--card-delay": string }}>
               <span className="category-number">{category.number} / 06</span>
               <span className="category-art" aria-hidden="true" />
               <span className="category-card-footer">
@@ -131,7 +154,7 @@ export default function Home() {
       </section>
 
       <section className="why-section" id="why">
-        <div className="why-intro">
+        <div className="why-intro" data-reveal>
           <span className="section-kicker">WHY SHOPINTEL?</span>
           <h2>A smarter way<br />to shop.</h2>
           <p>More than a shopping platform — your intelligent shopping companion.</p>
@@ -141,7 +164,7 @@ export default function Home() {
           {benefits.map((benefit, index) => {
             const Icon = benefit.icon;
             return (
-              <article className="benefit-card" key={benefit.title} style={{ "--card-delay": index * 80 + "ms" } as React.CSSProperties}>
+              <article className="benefit-card" data-reveal key={benefit.title} style={{ "--card-delay": index * 80 + "ms" } as React.CSSProperties}>
                 <span className="benefit-icon"><Icon size={42} strokeWidth={1.5} /></span>
                 <h3>{benefit.title}</h3>
                 <p>{benefit.text}</p>
@@ -153,7 +176,7 @@ export default function Home() {
 
       <section className="approach-section" id="approach">
         <div className="approach-mark"><BrandMark /></div>
-        <div className="approach-copy">
+        <div className="approach-copy" data-reveal>
           <span className="section-kicker">A BETTER WAY TO DECIDE</span>
           <h2>Good shopping isn't about more options.<br /><em>It's about the right context.</em></h2>
           <p>ShopIntel is being built to help you explore products across retailers, understand the differences and choose with your own priorities in mind.</p>
