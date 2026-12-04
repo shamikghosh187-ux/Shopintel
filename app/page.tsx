@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import {
   ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown,
   CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart,
@@ -115,7 +115,7 @@ export default function Home() {
         </div>
         <div className="category-grid">
           {filteredCategories.map((category, index) => (
-            <a className="category-card" href="#approach" key={category.name} style={{ "--tile-position": category.position, "--card-delay": index * 65 + "ms" } as React.CSSProperties}>
+            <a className="category-card" href="#approach" key={category.name} style={{ "--tile-position": category.position, "--card-delay": index * 65 + "ms" } as CSSProperties & { "--tile-position": string; "--card-delay": string }}>
               <span className="category-number">{category.number} / 06</span>
               <span className="category-art" aria-hidden="true" />
               <span className="category-card-footer">
