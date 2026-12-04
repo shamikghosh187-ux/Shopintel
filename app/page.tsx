@@ -26,36 +26,48 @@ const categories = [
     label: "THE LEAD CATEGORY",
     icon: Shirt,
     featured: true,
+    image: "/fashion-ai.jpg",
+    imageAlt: "Navy pullover hoodie on a soft sage studio backdrop",
   },
   {
     number: "02",
     name: "Electronics",
     note: "Technology chosen for what you actually need.",
     icon: Smartphone,
+    image: undefined,
+    imageAlt: undefined,
   },
   {
     number: "03",
     name: "Footwear",
     note: "A better way to find your next favourite pair.",
     icon: Footprints,
+    image: "/footwear-ai.jpg",
+    imageAlt: "Navy and white sneaker on a pale studio backdrop",
   },
   {
     number: "04",
     name: "Beauty",
     note: "Make room for the essentials that suit your routine.",
     icon: Sparkles,
+    image: undefined,
+    imageAlt: undefined,
   },
   {
     number: "05",
     name: "Home & Living",
     note: "Thoughtful finds for the spaces you call yours.",
     icon: House,
+    image: undefined,
+    imageAlt: undefined,
   },
   {
     number: "06",
     name: "Accessories",
     note: "The details that bring everything together.",
     icon: Gem,
+    image: undefined,
+    imageAlt: undefined,
   },
 ];
 
@@ -232,12 +244,20 @@ export default function Home() {
             const Icon = category.icon;
             return (
               <a
-                className={category.featured ? "category-card category-featured" : "category-card"}
+                className={`category-card${category.featured ? " category-featured" : ""}${category.image ? " category-with-image" : ""}`}
                 href="#approach"
                 key={category.name}
                 data-reveal
                 style={{ "--reveal-delay": index * 70 + "ms" } as CSSProperties & { "--reveal-delay": string }}
               >
+                {category.image && (
+                  <img
+                    className="category-image"
+                    src={category.image}
+                    alt={category.imageAlt ?? ""}
+                    loading="lazy"
+                  />
+                )}
                 <div className="category-card-top">
                   <span>{category.number} / 06</span>
                   <Icon size={20} strokeWidth={1.6} />
@@ -250,7 +270,6 @@ export default function Home() {
                   </div>
                   <span className="category-arrow"><ArrowUpRight size={17} /></span>
                 </div>
-                {category.featured && <div className="fashion-graphic" aria-hidden="true"><span>F</span><i /><b>STYLE<br />IS PERSONAL</b></div>}
               </a>
             );
           })}
