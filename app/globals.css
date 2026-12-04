@@ -29,7 +29,8 @@ main { overflow: hidden; }
   backdrop-filter: blur(14px);
 }
 .brand { display: inline-flex; align-items: center; gap: 11px; flex: 0 0 auto; color: var(--navy); }
-.brand-mark { display: block; width: 46px; height: 46px; }
+.brand-mark { display: block; width: 42px; height: 57px; flex: 0 0 42px; }
+.brand-mark svg { object-fit: contain; }
 .brand-mark svg { display: block; width: 100%; height: 100%; }
 .brand-copy { display: flex; flex-direction: column; gap: 3px; }
 .brand-copy strong { font: 800 27px/1 var(--display); letter-spacing: -.07em; }
