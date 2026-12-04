@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import {
   ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown,
@@ -60,9 +61,9 @@ const benefits = [
 
 function BrandMark() {
   return (
-    <svg viewBox="0 0 56 60" role="img" aria-label="ShopIntel symbol" xmlns="http://www.w3.org/2000/svg">
-      <path d="M42 3 C34 2 23 2 16 6 L8 13 C3 16 4 23 8 26 L24 35 C20 28 16 24 17 20 C17 16 26 13 36 11 C39 10 42 7 42 3 Z" fill="#08234a" />
-      <path d="M43 34 C40 30 33 27 25 23 C28 29 32 35 32 38 C31 41 21 46 9 50 C5 52 5 56 9 56 L21 56 C29 53 36 49 39 47 L44 42 C47 39 46 36 43 34 Z" fill="#398668" />
+    <svg viewBox="0 0 399 540" role="img" aria-label="ShopIntel symbol" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 371,3 L 221,1 L 213,7 L 199,12 L 177,27 L 163,32 L 157,37 L 145,42 L 139,47 L 124,52 L 97,69 L 84,73 L 65,83 L 58,89 L 46,92 L 31,102 L 29,106 L 21,112 L 12,125 L 1,151 L 1,193 L 11,219 L 20,233 L 42,252 L 57,258 L 62,263 L 73,266 L 81,273 L 94,277 L 102,283 L 116,286 L 124,293 L 155,305 L 161,311 L 176,316 L 184,323 L 195,323 L 190,304 L 155,258 L 142,234 L 135,227 L 132,217 L 125,206 L 123,178 L 126,171 L 141,158 L 156,152 L 162,147 L 178,143 L 189,136 L 202,132 L 210,126 L 223,123 L 259,106 L 272,103 L 302,86 L 313,83 L 340,62 L 352,47 L 371,12 Z" fill="#090909" />
+      <path d="M 388,313 L 374,294 L 362,286 L 345,270 L 330,265 L 313,253 L 273,235 L 232,211 L 203,199 L 197,200 L 195,202 L 199,231 L 221,265 L 234,281 L 239,294 L 254,314 L 263,336 L 265,346 L 263,354 L 252,366 L 242,370 L 236,375 L 201,390 L 173,407 L 121,429 L 94,445 L 61,459 L 51,467 L 40,470 L 19,492 L 8,514 L 4,528 L 5,533 L 15,537 L 30,537 L 34,539 L 147,539 L 160,537 L 194,523 L 210,511 L 229,504 L 239,496 L 255,488 L 268,484 L 277,477 L 308,463 L 328,450 L 347,445 L 375,423 L 377,418 L 390,403 L 395,392 L 398,369 L 398,348 L 395,328 Z" fill="#635BFF" />
     </svg>
   );
 }
@@ -209,7 +210,7 @@ export default function Home() {
           {benefits.map((benefit, index) => {
             const Icon = benefit.icon;
             return (
-              <article className="benefit-card" data-reveal key={benefit.title} style={{ "--card-delay": index * 80 + "ms" } as React.CSSProperties}>
+              <article className="benefit-card" data-reveal key={benefit.title} style={{ "--card-delay": index * 80 + "ms" } as CSSProperties & { "--card-delay": string }}>
                 <span className="benefit-icon"><Icon size={42} strokeWidth={1.5} /></span>
                 <h3>{benefit.title}</h3>
                 <p>{benefit.text}</p>
