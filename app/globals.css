@@ -78,17 +78,19 @@ main { overflow: hidden; }
 .section-heading > p { max-width: 390px; margin: 0 0 3px; color: #6b7b85; font-size: 12px; line-height: 1.6; }
 .category-grid { max-width: 1440px; margin: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 .category-card { min-width: 0; height: 178px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #e7eee8; border-radius: 21px; background: linear-gradient(145deg, #fbfdfb, #f5faf5); box-shadow: 0 3px 10px #122c3208; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease, border-color .35s ease; }
-.category-card:hover { transform: translateY(-6px); border-color: #b8d9c0; box-shadow: 0 15px 30px #173d2c14; }
+.category-card:hover, .category-card[data-reveal].is-visible:hover { transform: translateY(-6px); border-color: #b8d9c0; box-shadow: 0 15px 30px #173d2c14; }
 .category-number { position: absolute; z-index: 2; top: 11px; left: 13px; color: #789182; font-size: 8px; font-weight: 800; letter-spacing: .12em; }
-.category-art { display: block; position: absolute; inset: 0 0 42px; background-color: #eef7ef; background-image: url('/category-sprite.webp?v=2'); background-repeat: no-repeat; background-size: 300% 200%; background-position: var(--tile-position, 0% 0%); transform: scale(1.001); transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .35s ease; }
-.category-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #ffffff08 35%, #e8f4e9aa 100%); pointer-events: none; }
-.category-card:hover .category-art { transform: scale(1.075); filter: saturate(1.08); }
-.category-card-footer { position: relative; z-index: 2; min-height: 48px; padding: 7px 12px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #ffffffef; border-top: 1px solid #e7eee8; backdrop-filter: blur(8px); }
+.category-art { display: block; position: absolute; inset: 0 0 42px; overflow: hidden; background: #edf6ed; }
+.category-image { object-fit: cover; object-position: center; transform: scale(1.001); transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .35s ease; }
+.category-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #ffffff05 45%, #eaf5eac2 100%); pointer-events: none; }
+.category-card:hover .category-image { transform: scale(1.07); filter: saturate(1.08) contrast(1.02); }
+.category-card-footer { position: relative; z-index: 2; min-height: 48px; padding: 7px 12px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #ffffffef; border-top: 1px solid #e7eee8; backdrop-filter: blur(8px); transition: background .25s ease; }
+.category-card:hover .category-card-footer { background: #fffffff5; }
 .category-card-footer > span:first-child { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .category-card-footer strong { overflow: hidden; color: var(--navy-dark); font: 800 13px var(--display); letter-spacing: -.025em; text-overflow: ellipsis; white-space: nowrap; }
 .category-card-footer small { overflow: hidden; color: #7b8988; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
 .category-arrow { width: 27px; height: 27px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--navy); transition: background .2s ease, color .2s ease, transform .2s ease; }
-.category-card:hover .category-arrow { color: #fff; background: var(--navy); transform: translateX(2px); }
+.category-card:hover .category-arrow { color: #fff; background: var(--navy); transform: translateX(2px); box-shadow: 0 3px 9px #10284b30; }
 .empty-search { max-width: 1440px; margin: 18px auto 0; padding: 16px; border-radius: 12px; color: #536a60; background: #f1f8f1; font-size: 13px; }
 
 .why-section { padding: 34px clamp(24px, 3.8vw, 60px) 38px; display: grid; grid-template-columns: minmax(250px, .9fr) 2.1fr; align-items: center; gap: 42px; background: linear-gradient(110deg, #eff9ee, #f7fcf6 65%, #eaf7ea); }
