@@ -7,12 +7,48 @@ import {
 } from "lucide-react";
 
 const categories = [
-  { name: "Fashion", note: "Clothing and everyday style", number: "01", position: "0% 0%" },
-  { name: "Footwear", note: "Find your next favourite pair", number: "02", position: "50% 0%" },
-  { name: "Electronics", note: "Technology for your everyday", number: "03", position: "100% 0%" },
-  { name: "Beauty", note: "Thoughtful everyday essentials", number: "04", position: "0% 100%" },
-  { name: "Home & Living", note: "Make your space feel like home", number: "05", position: "50% 100%" },
-  { name: "Accessories", note: "The details that bring it together", number: "06", position: "100% 100%" },
+  {
+    name: "Fashion",
+    note: "Clothing and everyday style",
+    number: "01",
+    image: "/category-fashion.webp",
+    imageAlt: "Cream fashion jacket styled in a soft sage studio",
+  },
+  {
+    name: "Footwear",
+    note: "Find your next favourite pair",
+    number: "02",
+    image: "/category-footwear.webp",
+    imageAlt: "Navy and white sneaker on a pale mint studio backdrop",
+  },
+  {
+    name: "Electronics",
+    note: "Technology for your everyday",
+    number: "03",
+    image: "/category-electronics.webp",
+    imageAlt: "Premium headphones and smartwatch on a sage studio set",
+  },
+  {
+    name: "Beauty",
+    note: "Thoughtful everyday essentials",
+    number: "04",
+    image: "/category-beauty.webp",
+    imageAlt: "Perfume and skincare essentials arranged on a pale green set",
+  },
+  {
+    name: "Home & Living",
+    note: "Make your space feel like home",
+    number: "05",
+    image: "/category-home-living.webp",
+    imageAlt: "Neutral upholstered armchair with a leafy plant",
+  },
+  {
+    name: "Accessories",
+    note: "The details that bring it together",
+    number: "06",
+    image: "/category-accessories.webp",
+    imageAlt: "Black sunglasses and a minimalist wristwatch",
+  },
 ];
 
 const benefits = [
@@ -138,9 +174,18 @@ export default function Home() {
         </div>
         <div className="category-grid">
           {filteredCategories.map((category, index) => (
-            <a className="category-card" data-reveal href="#approach" key={category.name} style={{ "--tile-position": category.position, "--card-delay": index * 65 + "ms" } as CSSProperties & { "--tile-position": string; "--card-delay": string }}>
+            <a className="category-card" data-reveal href="#approach" key={category.name} style={{ "--card-delay": index * 65 + "ms" } as CSSProperties & { "--card-delay": string }}>
               <span className="category-number">{category.number} / 06</span>
-              <span className="category-art" aria-hidden="true" />
+              <span className="category-art">
+                <Image
+                  src={category.image}
+                  alt={category.imageAlt}
+                  fill
+                  sizes="(max-width: 760px) 50vw, (max-width: 1120px) 33vw, 16vw"
+                  className="category-image"
+                  priority={index === 0}
+                />
+              </span>
               <span className="category-card-footer">
                 <span><strong>{category.name}</strong><small>{category.note}</small></span>
                 <span className="category-arrow"><ArrowRight size={17} /></span>
