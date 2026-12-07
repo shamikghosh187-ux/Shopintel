@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import {
-  ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown,
+  ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown, ChevronLeft, ChevronRight,
   CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart,
 } from "lucide-react";
 
@@ -52,6 +52,13 @@ const categories = [
   },
 ];
 
+const heroSlides = [
+  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2400&q=100", alt: "Fashion shoppers browsing a curated retail collection", label: "THE SHOPINTEL EDIT", detail: "DISCOVER / COMPARE / CHOOSE" },
+  { src: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2400&q=100", alt: "Contemporary fashion editorial portrait", label: "STYLE, CONSIDERED", detail: "FIND YOUR EVERYDAY LOOK" },
+  { src: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=2400&q=100", alt: "Carefully styled fashion collection", label: "THE DETAILS MATTER", detail: "EXPLORE WHAT YOU LOVE" },
+  { src: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2400&q=100", alt: "Modern fashion retail interior", label: "A BETTER WAY TO SHOP", detail: "DISCOVER / COMPARE / CHOOSE" },
+];
+
 const benefits = [
   { icon: Zap, title: "Compare & Save", text: "Bring options and value into one clearer view." },
   { icon: ShieldCheck, title: "Thoughtful Choices", text: "Understand the details before you decide." },
@@ -71,6 +78,14 @@ function BrandMark() {
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [heroSlide, setHeroSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroSlide((current) => (current + 1) % heroSlides.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const revealItems = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
@@ -157,10 +172,29 @@ export default function Home() {
             <span><CheckCircle2 size={18} /> Choose confidently</span>
           </div>
         </div>
-        <div className="hero-visual" data-reveal role="img" aria-label="A curated collection of fashion, footwear, electronics and accessories">
+        <div className="hero-visual" data-reveal aria-label="ShopIntel editorial shopping highlights">
           <div className="hero-visual-glow" />
-          <div className="hero-image" />
-          <div className="hero-caption"><span>THE SHOPINTEL EDIT</span><span>DISCOVER / COMPARE / CHOOSE</span></div>
+          <div className="hero-image-frame">
+            <Image
+              key={heroSlides[heroSlide].src}
+              src={heroSlides[heroSlide].src}
+              alt={heroSlides[heroSlide].alt}
+              fill
+              priority
+              sizes="(max-width: 760px) 100vw, 55vw"
+              className="hero-image"
+            />
+            <div className="hero-image-shade" />
+            <div className="hero-caption"><span>{heroSlides[heroSlide].label}</span><span>{heroSlides[heroSlide].detail}</span></div>
+            <div className="hero-slide-controls">
+              <button type="button" aria-label="Previous hero image" onClick={() => setHeroSlide((heroSlide - 1 + heroSlides.length) % heroSlides.length)}><ChevronLeft size={17} /></button>
+              <div className="hero-slide-dots" aria-label={`Slide ${heroSlide + 1} of ${heroSlides.length}`}>
+                {heroSlides.map((slide, index) => <button key={slide.src} type="button" aria-label={`Show image ${index + 1}`} aria-current={heroSlide === index} onClick={() => setHeroSlide(index)} />)}
+              </div>
+              <button type="button" aria-label="Next hero image" onClick={() => setHeroSlide((heroSlide + 1) % heroSlides.length)}><ChevronRight size={17} /></button>
+            </div>
+          </div>
+          <span className="hero-slide-count">{String(heroSlide + 1).padStart(2, "0")} <i /> {String(heroSlides.length).padStart(2, "0")}</span>
         </div>
         <div className="hero-bottom-swoosh" />
       </section>
