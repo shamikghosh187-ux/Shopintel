@@ -53,10 +53,11 @@ const categories = [
 ];
 
 const heroSlides = [
-  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2400&q=100", alt: "Fashion shoppers browsing a curated retail collection", label: "THE SHOPINTEL EDIT", detail: "DISCOVER / COMPARE / CHOOSE" },
-  { src: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2400&q=100", alt: "Contemporary fashion editorial portrait", label: "STYLE, CONSIDERED", detail: "FIND YOUR EVERYDAY LOOK" },
-  { src: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=2400&q=100", alt: "Carefully styled fashion collection", label: "THE DETAILS MATTER", detail: "EXPLORE WHAT YOU LOVE" },
-  { src: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2400&q=100", alt: "Modern fashion retail interior", label: "A BETTER WAY TO SHOP", detail: "DISCOVER / COMPARE / CHOOSE" },
+  { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2400&q=100", alt: "A fashion editorial shopping scene", label: "THE SHOPINTEL EDIT", detail: "DISCOVER / COMPARE / CHOOSE" },
+  { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=2400&q=100", alt: "A red athletic sneaker in a studio setting", label: "STEP INTO SOMETHING BETTER", detail: "FOOTWEAR, CONSIDERED" },
+  { src: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=2400&q=100", alt: "Premium over-ear headphones", label: "TECH THAT FITS YOUR LIFE", detail: "EXPLORE / COMPARE / DECIDE" },
+  { src: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=2400&q=100", alt: "A curated skincare and beauty collection", label: "THE EVERYDAY EDIT", detail: "BEAUTY, MADE PERSONAL" },
+  { src: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=2400&q=100", alt: "A refined modern living space", label: "MAKE ROOM FOR BETTER", detail: "HOME / LIVING / DETAILS" },
 ];
 
 const benefits = [
@@ -202,28 +203,29 @@ export default function Home() {
       <section className="categories-section" id="categories">
         <div className="section-heading" data-reveal>
           <div>
-            <span className="section-kicker">EXPLORE WHAT YOU LOVE</span>
-            <h2>Find your category.</h2>
+            <span className="section-kicker">01 — THE CATEGORY DIRECTORY</span>
+            <h2>Good finds start here.</h2>
           </div>
-          <p>From everyday essentials to the things you have been looking for, start with what matters to you.</p>
+          <p>Explore six carefully organised worlds. Start with what you need, then compare with confidence.</p>
         </div>
         <div className="category-grid">
           {filteredCategories.map((category, index) => (
             <a className="category-card" data-reveal href="#approach" key={category.name} style={{ "--card-delay": index * 65 + "ms" } as CSSProperties & { "--card-delay": string }}>
-              <span className="category-number">{category.number} / 06</span>
               <span className="category-art">
                 <Image
                   src={category.image}
                   alt={category.imageAlt}
                   fill
-                  sizes="(max-width: 760px) 50vw, (max-width: 1120px) 33vw, 16vw"
+                  sizes="(max-width: 760px) 100vw, (max-width: 1120px) 50vw, 33vw"
                   className="category-image"
                   priority={index === 0}
                 />
+                <span className="category-number">{category.number} / 06</span>
+                <span className="category-image-label">EXPLORE CATEGORY</span>
               </span>
               <span className="category-card-footer">
                 <span><strong>{category.name}</strong><small>{category.note}</small></span>
-                <span className="category-arrow"><ArrowRight size={17} /></span>
+                <span className="category-arrow"><ArrowUpRight size={18} /></span>
               </span>
             </a>
           ))}
