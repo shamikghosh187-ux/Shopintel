@@ -54,10 +54,15 @@ const categories = [
 
 const heroSlides = [
   { src: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2400&q=100", alt: "A fashion editorial shopping scene", label: "THE SHOPINTEL EDIT", detail: "DISCOVER / COMPARE / CHOOSE" },
+  { src: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=2400&q=100", alt: "Contemporary fashion editorial portrait", label: "STYLE, CONSIDERED", detail: "FIND YOUR EVERYDAY LOOK" },
+  { src: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=2400&q=100", alt: "Modern fashion street-style editorial", label: "YOUR STYLE, YOUR CHOICE", detail: "EXPLORE THE FASHION EDIT" },
+  { src: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=2400&q=100", alt: "Carefully styled fashion collection", label: "THE DETAILS MATTER", detail: "EXPLORE WHAT YOU LOVE" },
   { src: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=2400&q=100", alt: "A red athletic sneaker in a studio setting", label: "STEP INTO SOMETHING BETTER", detail: "FOOTWEAR, CONSIDERED" },
   { src: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=2400&q=100", alt: "Premium over-ear headphones", label: "TECH THAT FITS YOUR LIFE", detail: "EXPLORE / COMPARE / DECIDE" },
   { src: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=2400&q=100", alt: "A curated skincare and beauty collection", label: "THE EVERYDAY EDIT", detail: "BEAUTY, MADE PERSONAL" },
   { src: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=2400&q=100", alt: "A refined modern living space", label: "MAKE ROOM FOR BETTER", detail: "HOME / LIVING / DETAILS" },
+  { src: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=2400&q=100", alt: "A minimalist wristwatch product editorial", label: "THE FINISHING TOUCH", detail: "ACCESSORIES, SELECTED" },
+  { src: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2400&q=100", alt: "A modern fashion retail interior", label: "A BETTER WAY TO SHOP", detail: "DISCOVER / COMPARE / CHOOSE" },
 ];
 
 const benefits = [
@@ -194,6 +199,7 @@ export default function Home() {
               </div>
               <button type="button" aria-label="Next hero image" onClick={() => setHeroSlide((heroSlide + 1) % heroSlides.length)}><ChevronRight size={17} /></button>
             </div>
+            <div className="hero-progress" aria-hidden="true"><span key={heroSlide} /></div>
           </div>
           <span className="hero-slide-count">{String(heroSlide + 1).padStart(2, "0")} <i /> {String(heroSlides.length).padStart(2, "0")}</span>
         </div>
