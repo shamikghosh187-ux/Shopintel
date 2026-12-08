@@ -6,6 +6,7 @@ import {
   ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown, ChevronLeft, ChevronRight,
   CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart, Sparkles, SlidersHorizontal,
 } from "lucide-react";
+import { searchProductList } from "@/lib/catalog-search";
 
 const categories = [
   {
@@ -437,6 +438,90 @@ const demoProducts = [
       "layer",
       "casual"
     ]
+  },
+  {
+    "id": "demo-61",
+    "category": "Fashion",
+    "name": "Printed Anarkali Kurti",
+    "brand": "Mysa Edit",
+    "price": 1199,
+    "mrp": 1699,
+    "description": "A flared Anarkali-style kurti for festive and everyday ethnic outfits. This fictional sample helps demonstrate style-family search.",
+    "useCases": ["Everyday use", "Special occasion", "Gifting"],
+    "features": ["Anarkali silhouette", "Flared hem", "Printed design", "Ethnic top"],
+    "strengths": ["Versatile styling", "Occasion flexibility"],
+    "priorityTags": ["design", "quality"],
+    "tags": ["kurti", "kurtis", "anarkali", "flared kurti", "ethnic top", "women ethnic wear"]
+  },
+  {
+    "id": "demo-62",
+    "category": "Fashion",
+    "name": "Straight-Cut Cotton Kurti",
+    "brand": "Thread & Form",
+    "price": 799,
+    "mrp": 1199,
+    "description": "A straight-cut cotton kurti concept for daily wear, study and casual outings. This is a fictional search-test listing.",
+    "useCases": ["Everyday use", "Work or study", "Travel"],
+    "features": ["Straight-cut shape", "Cotton-look fabric", "Side-slit styling", "Daily ethnic wear"],
+    "strengths": ["Everyday practicality", "Easy styling"],
+    "priorityTags": ["value", "quality"],
+    "tags": ["kurti", "kurtis", "straight kurti", "cotton kurti", "ethnic top", "daily wear"]
+  },
+  {
+    "id": "demo-63",
+    "category": "Fashion",
+    "name": "A-Line Printed Long Kurti",
+    "brand": "Aarav Studio",
+    "price": 949,
+    "mrp": 1399,
+    "description": "An A-line long kurti with a printed finish for relaxed ethnic styling. This fictional sample demonstrates another kurti style family.",
+    "useCases": ["Everyday use", "Special occasion", "Gifting"],
+    "features": ["A-line silhouette", "Long length", "Printed pattern", "Ethnic tunic"],
+    "strengths": ["Comfort-led styling", "Easy outfit pairing"],
+    "priorityTags": ["design", "value"],
+    "tags": ["kurti", "kurtis", "a line kurti", "long kurti", "printed kurti", "tunic"]
+  },
+  {
+    "id": "demo-64",
+    "category": "Fashion",
+    "name": "Patiala Salwar Suit Set",
+    "brand": "Mysa Edit",
+    "price": 1599,
+    "mrp": 2299,
+    "description": "A Patiala-inspired salwar suit set with a traditional, gathered-bottom silhouette. This fictional sample demonstrates salwar style discovery.",
+    "useCases": ["Everyday use", "Special occasion", "Gifting"],
+    "features": ["Patiala salwar style", "Coordinated suit set", "Traditional silhouette", "Ethnic outfit"],
+    "strengths": ["Traditional styling", "Ready-made outfit"],
+    "priorityTags": ["design", "quality"],
+    "tags": ["salwar", "salwar suit", "patiala", "patiala salwar", "punjabi suit", "ethnic set"]
+  },
+  {
+    "id": "demo-65",
+    "category": "Fashion",
+    "name": "Churidar Salwar Suit Set",
+    "brand": "Aarav Studio",
+    "price": 1749,
+    "mrp": 2499,
+    "description": "A churidar-style salwar suit concept for traditional and occasion wear. This fictional sample demonstrates style-family matching.",
+    "useCases": ["Everyday use", "Special occasion", "Gifting"],
+    "features": ["Churidar bottom style", "Matching kurta concept", "Traditional fit", "Ethnic suit set"],
+    "strengths": ["Classic styling", "Occasion flexibility"],
+    "priorityTags": ["quality", "design"],
+    "tags": ["salwar", "salwar suit", "churidar", "churidar salwar", "suit set", "ethnic wear"]
+  },
+  {
+    "id": "demo-66",
+    "category": "Fashion",
+    "name": "Palazzo Salwar Suit Set",
+    "brand": "Mode Collective",
+    "price": 1399,
+    "mrp": 1999,
+    "description": "A palazzo-style salwar suit concept for a relaxed ethnic look. This fictional sample demonstrates another salwar family variant.",
+    "useCases": ["Everyday use", "Travel", "Special occasion"],
+    "features": ["Palazzo salwar bottom", "Coordinated ethnic set", "Wide-leg silhouette", "Easy styling"],
+    "strengths": ["Relaxed silhouette", "Outfit convenience"],
+    "priorityTags": ["value", "design"],
+    "tags": ["salwar", "salwar suit", "palazzo salwar", "palazzo suit", "ethnic set", "women ethnic wear"]
   },
   {
     "id": "demo-11",
@@ -2311,6 +2396,7 @@ export default function Home() {
   const [finderPriority, setFinderPriority] = useState("Best overall value");
   const [finderDetails, setFinderDetails] = useState("");
   const [finderResult, setFinderResult] = useState(false);
+  const [finderVisibleCount, setFinderVisibleCount] = useState(12);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [productSearch, setProductSearch] = useState("");
   const [productSort, setProductSort] = useState("featured");
@@ -2432,33 +2518,9 @@ export default function Home() {
       "Performance and features": "performance",
     };
     const priorityTag = priorityTags[finderPriority] ?? "value";
-    const stopWords = new Set(["the", "and", "for", "with", "that", "this", "from", "you", "your", "any", "use", "need", "want", "find", "show", "best"]);
-    const searchSynonyms: Record<string, string[]> = {
-      earphone: ["earphone", "earphones", "earbud", "earbuds", "headphone", "headphones", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "in-ear", "handsfree", "wireless audio"],
-      earphones: ["earphone", "earphones", "earbud", "earbuds", "headphone", "headphones", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "in-ear", "handsfree", "wireless audio"],
-      earbud: ["earbud", "earbuds", "earphone", "earphones", "headphone", "headphones", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "in-ear", "handsfree", "wireless audio"],
-      earbuds: ["earbud", "earbuds", "earphone", "earphones", "headphone", "headphones", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "in-ear", "handsfree", "wireless audio"],
-      headphone: ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "handsfree", "wireless audio"],
-      headphones: ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "handsfree", "wireless audio"],
-      headset: ["headset", "headsets", "headphones", "earphones", "earbuds", "neckband", "neckbands", "tws"],
-      headsets: ["headset", "headsets", "headphones", "earphones", "earbuds", "neckband", "neckbands", "tws"],
-      neckband: ["neckband", "neckbands", "earphones", "earbuds", "headphones", "headset", "tws"],
-      neckbands: ["neckband", "neckbands", "earphones", "earbuds", "headphones", "headset", "tws"],
-      handsfree: ["handsfree", "earphones", "earbuds", "headphones", "headset"],
-      tws: ["tws", "earbuds", "earphones", "earphone", "wireless audio", "headphones"],
-      airpod: ["airpod", "airpods", "earbuds", "earphones", "earphone", "wireless audio"],
-      airpods: ["airpod", "airpods", "earbuds", "earphones", "earphone", "wireless audio"],
-    };
-    const normalizedSearch = finderSearch.toLowerCase()
-      .replace(/\bear[\s-]*phones?\b/g, "earphone")
-      .replace(/\bear[\s-]*buds?\b/g, "earbud")
-      .replace(/\bhead[\s-]*phones?\b/g, "headphone")
-      .replace(/\bhead[\s-]*sets?\b/g, "headset")
-      .replace(/\bneck[\s-]*bands?\b/g, "neckband")
-      .replace(/\bair[\s-]*pods?\b/g, "airpod");
-    const searchTerms = normalizedSearch
-      .split(/[^a-z0-9]+/)
-      .filter((term) => term.length > 1 && !stopWords.has(term));
+    const stopWords = new Set(["the", "and", "for", "with", "that", "this", "from", "you", "your", "any", "use", "need", "want", "find", "show", "best", "all", "type", "types", "kind", "kinds", "of"]);
+    const searchMatches = finderSearch.trim() ? searchProductList(demoProducts, finderSearch) : [];
+    const searchMatchesById = new Map(searchMatches.map((match) => [match.id, match]));
     const detailTerms = finderDetails.toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((term) => term.length > 2 && !stopWords.has(term));
@@ -2481,17 +2543,13 @@ export default function Home() {
           ...product.tags,
           ...(productColours[product.category] ?? []).map((colour) => colour.name),
         ].join(" ").toLowerCase();
-        const matchedSearchTerms = searchTerms.filter((term) => {
-          const candidates = searchSynonyms[term] ?? [term];
-          return candidates.some((candidate) => searchText.includes(candidate));
-        });
+        const searchMatch = searchMatchesById.get(product.id);
+        const matchedSearchTermCount = searchMatch?.matchedSearchTermCount ?? 0;
         const matchedDetailTerms = detailTerms.filter((term) => searchText.includes(term)).length;
         const useCaseMatch = product.useCases.includes(finderPurpose);
         const priorityMatch = product.priorityTags.includes(priorityTag);
-        const exactSearchMatch = finderSearch.trim().length > 0 && searchText.includes(finderSearch.trim().toLowerCase());
         const score =
-          matchedSearchTerms.length * 9 +
-          (exactSearchMatch ? 7 : 0) +
+          (searchMatch?.finderScore ?? 0) +
           (useCaseMatch ? 7 : 0) +
           (priorityMatch ? 5 : 0) +
           matchedDetailTerms * 3 +
@@ -2504,19 +2562,20 @@ export default function Home() {
           useCaseMatch,
           priorityMatch,
           matchedDetailTerms,
-          matchedSearchTermCount: matchedSearchTerms.length,
+          matchedSearchTermCount,
         };
       })
-      .filter((product) => searchTerms.length === 0 || product.matchedSearchTermCount > 0);
+      .filter((product) => !finderSearch.trim() || product.matchedSearchTermCount > 0);
 
     if (finderPriority === "Lowest price") {
       ranked.sort((a, b) => b.matchedSearchTermCount - a.matchedSearchTermCount || a.price - b.price || b.finderScore - a.finderScore);
     } else {
       ranked.sort((a, b) => b.finderScore - a.finderScore || a.price - b.price);
     }
-    return ranked.slice(0, 4);
+    return finderSearch.trim() ? ranked : ranked.slice(0, 4);
   }, [finderCategory, finderSearch, finderBudget, finderPurpose, finderPriority, finderDetails]);
 
+  const visibleFinderMatches = finderMatches.slice(0, finderVisibleCount);
   const selectedProductData = demoProducts.find((product) => product.id === selectedProduct);
   const compareProducts = demoProducts.filter((product) => compareSelection.includes(product.id));
   const closeMenu = () => setMenuOpen(false);
@@ -2611,7 +2670,7 @@ export default function Home() {
             <div><span>SHOPINTEL SMART FINDER</span><h3>Build your shopping brief</h3></div>
             <span className="finder-step">01 / 04</span>
           </div>
-          <form className="finder-form" onSubmit={handleFinderSubmit}>
+          <form className="finder-form" onSubmit={(event) => { handleFinderSubmit(event); setFinderVisibleCount(12); }}>
             <label className="finder-field finder-field-wide">
               <span>Search for a product <small>Optional</small></span>
               <div className="finder-search-box">
@@ -2621,10 +2680,10 @@ export default function Home() {
                   aria-label="Search products in Smart Finder"
                   placeholder="Try earphones, earbuds, headphones, sneakers..."
                   value={finderSearch}
-                  onChange={(event) => { const value = event.target.value; setFinderSearch(value); setFinderResult(Boolean(value.trim())); }}
+                  onChange={(event) => { const value = event.target.value; setFinderSearch(value); setFinderVisibleCount(12); setFinderResult(Boolean(value.trim())); }}
                 />
                 {finderSearch && (
-                  <button type="button" aria-label="Clear product search" onClick={() => { setFinderSearch(""); setFinderResult(false); }}>
+                  <button type="button" aria-label="Clear product search" onClick={() => { setFinderSearch(""); setFinderVisibleCount(12); setFinderResult(false); }}>
                     <X size={15} />
                   </button>
                 )}
@@ -2632,18 +2691,18 @@ export default function Home() {
             </label>
             <label className="finder-field">
               <span>What are you shopping for?</span>
-              <select value={finderCategory} onChange={(event) => { setFinderCategory(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }}>
+              <select value={finderCategory} onChange={(event) => { setFinderCategory(event.target.value); setFinderVisibleCount(12); setFinderResult(Boolean(finderSearch.trim())); }}>
                 <option value="All categories">All categories</option>
                 {categories.map((category) => <option key={category.name} value={category.name}>{category.name}</option>)}
               </select>
             </label>
             <label className="finder-field">
               <span>What&apos;s your budget? <small>Optional</small></span>
-              <div className="finder-budget"><span>₹</span><input type="number" min="0" step="100" inputMode="numeric" placeholder="Enter budget" value={finderBudget} onChange={(event) => { setFinderBudget(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }} /></div>
+              <div className="finder-budget"><span>₹</span><input type="number" min="0" step="100" inputMode="numeric" placeholder="Enter budget" value={finderBudget} onChange={(event) => { setFinderBudget(event.target.value); setFinderVisibleCount(12); setFinderResult(Boolean(finderSearch.trim())); }} /></div>
             </label>
             <label className="finder-field">
               <span>What will you use it for?</span>
-              <select value={finderPurpose} onChange={(event) => { setFinderPurpose(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }}>
+              <select value={finderPurpose} onChange={(event) => { setFinderPurpose(event.target.value); setFinderVisibleCount(12); setFinderResult(Boolean(finderSearch.trim())); }}>
                 <option>Everyday use</option>
                 <option>Work or study</option>
                 <option>Travel</option>
@@ -2654,7 +2713,7 @@ export default function Home() {
             </label>
             <label className="finder-field">
               <span>What matters most?</span>
-              <select value={finderPriority} onChange={(event) => { setFinderPriority(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }}>
+              <select value={finderPriority} onChange={(event) => { setFinderPriority(event.target.value); setFinderVisibleCount(12); setFinderResult(Boolean(finderSearch.trim())); }}>
                 <option>Best overall value</option>
                 <option>Lowest price</option>
                 <option>Quality and durability</option>
@@ -2664,7 +2723,7 @@ export default function Home() {
             </label>
             <label className="finder-field finder-field-wide">
               <span>Any specific requirements? <small>Optional</small></span>
-              <textarea rows={2} maxLength={240} placeholder="E.g. lightweight, neutral colours, long battery life..." value={finderDetails} onChange={(event) => { setFinderDetails(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }} />
+              <textarea rows={2} maxLength={240} placeholder="E.g. lightweight, neutral colours, long battery life..." value={finderDetails} onChange={(event) => { setFinderDetails(event.target.value); setFinderVisibleCount(12); setFinderResult(Boolean(finderSearch.trim())); }} />
             </label>
             <button className="finder-submit" type="submit">Build my shopping brief <ArrowRight size={17} /></button>
             <p className="finder-disclaimer">Matches are ranked against sample product descriptions, features and intended uses. Retailer stock and live prices are not connected.</p>
@@ -2684,12 +2743,12 @@ export default function Home() {
               {finderSearch.trim() && <p className="finder-result-notes"><b>Product search:</b> {finderSearch.trim()}</p>}
 
               <div className="finder-matches-heading">
-                <div><span>DEMO PRODUCT MATCHES</span><strong>{finderMatches.length} suggestions</strong></div>
+                <div><span>DEMO PRODUCT MATCHES</span><strong>{finderMatches.length} matching products</strong></div>
                 <small>Ranked by your search, use, budget, details and priority</small>
               </div>
               {finderMatches.length > 0 ? (
                 <div className="finder-match-grid">
-                  {finderMatches.map((product, index) => (
+                  {visibleFinderMatches.map((product, index) => (
                     <article
                       className="finder-match-card"
                       data-category={product.category.toLowerCase().replace(/[^a-z]+/g, "-")}
@@ -2736,6 +2795,11 @@ export default function Home() {
                     </article>
                   ))}
                 </div>
+                {finderMatches.length > visibleFinderMatches.length && (
+                  <button type="button" className="finder-edit" onClick={() => setFinderVisibleCount((current) => current + 12)}>
+                    Show 12 more products ({finderMatches.length - visibleFinderMatches.length} remaining)
+                  </button>
+                )}
               ) : (
                 <p className="finder-no-matches">
                   {finderSearch.trim()
@@ -2795,7 +2859,7 @@ export default function Home() {
             {filteredCategories.length === 0 && (
               <div className="empty-search">No category matches “{query}”. Try Fashion, Footwear, Electronics, Beauty, Home or Accessories.</div>
             )}
-            <p className="category-directory-note">60 fictional test listings · 10 products in each category · Demo data only</p>
+            <p className="category-directory-note">{demoProducts.length} fictional test listings · Demo data only</p>
           </>
         ) : (
           <div className="category-catalogue" id="products" data-category={activeCategory.toLowerCase().replace(/[^a-z]+/g, "-")} aria-live="polite">
@@ -2803,7 +2867,7 @@ export default function Home() {
               <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setQuery(""); setProductSearch(""); setShortlistOnly(false); setCompareOpen(false); setCompareNotice(""); }}>
                 <ArrowRight size={15} /> All categories
               </button>
-              <span className="catalogue-count">{visibleProducts.length} of 10 items shown</span>
+              <span className="catalogue-count">{visibleProducts.length} of {demoProducts.filter((product) => product.category === activeCategory).length} items shown</span>
             </div>
 
             <div className="catalogue-toolbar">
@@ -2836,7 +2900,7 @@ export default function Home() {
             {compareNotice && <p className="compare-notice" role="status">{compareNotice}</p>}
 
             <div className="products-meta">
-              <span>{activeCategory} · {visibleProducts.length} demo products</span>
+              <span>{activeCategory} · {demoProducts.filter((product) => product.category === activeCategory).length} demo products</span>
               <span>Fictional sample prices · No retailer offers</span>
             </div>
 
