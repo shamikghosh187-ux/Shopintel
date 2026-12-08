@@ -2434,18 +2434,29 @@ export default function Home() {
     const priorityTag = priorityTags[finderPriority] ?? "value";
     const stopWords = new Set(["the", "and", "for", "with", "that", "this", "from", "you", "your", "any", "use", "need", "want", "find", "show", "best"]);
     const searchSynonyms: Record<string, string[]> = {
-      earphone: ["earphone", "earphones", "earbud", "earbuds", "headphone", "headphones", "tws", "airpod", "airpods", "in-ear"],
-      earphones: ["earphone", "earphones", "earbud", "earbuds", "headphone", "headphones", "tws", "airpod", "airpods", "in-ear"],
-      earbud: ["earbud", "earbuds", "earphone", "earphones", "headphone", "headphones", "tws", "airpod", "airpods", "in-ear"],
-      earbuds: ["earbud", "earbuds", "earphone", "earphones", "headphone", "headphones", "tws", "airpod", "airpods", "in-ear"],
-      headphone: ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "tws", "airpod", "airpods"],
-      headphones: ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "tws", "airpod", "airpods"],
-      headset: ["headset", "headphones", "earphones", "earbuds"],
-      tws: ["tws", "earbuds", "earphones", "earphone", "wireless audio"],
+      earphone: ["earphone", "earphones", "earbud", "earbuds", "headphone", "headphones", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "in-ear", "handsfree", "wireless audio"],
+      earphones: ["earphone", "earphones", "earbud", "earbuds", "headphone", "headphones", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "in-ear", "handsfree", "wireless audio"],
+      earbud: ["earbud", "earbuds", "earphone", "earphones", "headphone", "headphones", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "in-ear", "handsfree", "wireless audio"],
+      earbuds: ["earbud", "earbuds", "earphone", "earphones", "headphone", "headphones", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "in-ear", "handsfree", "wireless audio"],
+      headphone: ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "handsfree", "wireless audio"],
+      headphones: ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "headset", "headsets", "neckband", "neckbands", "tws", "airpod", "airpods", "handsfree", "wireless audio"],
+      headset: ["headset", "headsets", "headphones", "earphones", "earbuds", "neckband", "neckbands", "tws"],
+      headsets: ["headset", "headsets", "headphones", "earphones", "earbuds", "neckband", "neckbands", "tws"],
+      neckband: ["neckband", "neckbands", "earphones", "earbuds", "headphones", "headset", "tws"],
+      neckbands: ["neckband", "neckbands", "earphones", "earbuds", "headphones", "headset", "tws"],
+      handsfree: ["handsfree", "earphones", "earbuds", "headphones", "headset"],
+      tws: ["tws", "earbuds", "earphones", "earphone", "wireless audio", "headphones"],
       airpod: ["airpod", "airpods", "earbuds", "earphones", "earphone", "wireless audio"],
       airpods: ["airpod", "airpods", "earbuds", "earphones", "earphone", "wireless audio"],
     };
-    const searchTerms = finderSearch.toLowerCase()
+    const normalizedSearch = finderSearch.toLowerCase()
+      .replace(/\\bear[\\s-]*phones?\\b/g, "earphone")
+      .replace(/\\bear[\\s-]*buds?\\b/g, "earbud")
+      .replace(/\\bhead[\\s-]*phones?\\b/g, "headphone")
+      .replace(/\\bhead[\\s-]*sets?\\b/g, "headset")
+      .replace(/\\bneck[\\s-]*bands?\\b/g, "neckband")
+      .replace(/\\bair[\\s-]*pods?\\b/g, "airpod");
+    const searchTerms = normalizedSearch
       .split(/[^a-z0-9]+/)
       .filter((term) => term.length > 1 && !stopWords.has(term));
     const detailTerms = finderDetails.toLowerCase()
@@ -2608,9 +2619,9 @@ export default function Home() {
                 <input
                   type="search"
                   aria-label="Search products in Smart Finder"
-                  placeholder="Try sneakers, laptop, skincare, backpack..."
+                  placeholder="Try earphones, earbuds, headphones, sneakers..."
                   value={finderSearch}
-                  onChange={(event) => { setFinderSearch(event.target.value); setFinderResult(false); }}
+                  onChange={(event) => { const value = event.target.value; setFinderSearch(value); setFinderResult(Boolean(value.trim())); }}
                 />
                 {finderSearch && (
                   <button type="button" aria-label="Clear product search" onClick={() => { setFinderSearch(""); setFinderResult(false); }}>
@@ -2621,18 +2632,18 @@ export default function Home() {
             </label>
             <label className="finder-field">
               <span>What are you shopping for?</span>
-              <select value={finderCategory} onChange={(event) => { setFinderCategory(event.target.value); setFinderResult(false); }}>
+              <select value={finderCategory} onChange={(event) => { setFinderCategory(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }}>
                 <option value="All categories">All categories</option>
                 {categories.map((category) => <option key={category.name} value={category.name}>{category.name}</option>)}
               </select>
             </label>
             <label className="finder-field">
               <span>What&apos;s your budget? <small>Optional</small></span>
-              <div className="finder-budget"><span>₹</span><input type="number" min="0" step="100" inputMode="numeric" placeholder="Enter budget" value={finderBudget} onChange={(event) => { setFinderBudget(event.target.value); setFinderResult(false); }} /></div>
+              <div className="finder-budget"><span>₹</span><input type="number" min="0" step="100" inputMode="numeric" placeholder="Enter budget" value={finderBudget} onChange={(event) => { setFinderBudget(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }} /></div>
             </label>
             <label className="finder-field">
               <span>What will you use it for?</span>
-              <select value={finderPurpose} onChange={(event) => { setFinderPurpose(event.target.value); setFinderResult(false); }}>
+              <select value={finderPurpose} onChange={(event) => { setFinderPurpose(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }}>
                 <option>Everyday use</option>
                 <option>Work or study</option>
                 <option>Travel</option>
@@ -2643,7 +2654,7 @@ export default function Home() {
             </label>
             <label className="finder-field">
               <span>What matters most?</span>
-              <select value={finderPriority} onChange={(event) => { setFinderPriority(event.target.value); setFinderResult(false); }}>
+              <select value={finderPriority} onChange={(event) => { setFinderPriority(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }}>
                 <option>Best overall value</option>
                 <option>Lowest price</option>
                 <option>Quality and durability</option>
@@ -2653,7 +2664,7 @@ export default function Home() {
             </label>
             <label className="finder-field finder-field-wide">
               <span>Any specific requirements? <small>Optional</small></span>
-              <textarea rows={2} maxLength={240} placeholder="E.g. lightweight, neutral colours, long battery life..." value={finderDetails} onChange={(event) => { setFinderDetails(event.target.value); setFinderResult(false); }} />
+              <textarea rows={2} maxLength={240} placeholder="E.g. lightweight, neutral colours, long battery life..." value={finderDetails} onChange={(event) => { setFinderDetails(event.target.value); setFinderResult(Boolean(finderSearch.trim())); }} />
             </label>
             <button className="finder-submit" type="submit">Build my shopping brief <ArrowRight size={17} /></button>
             <p className="finder-disclaimer">Matches are ranked against sample product descriptions, features and intended uses. Retailer stock and live prices are not connected.</p>
@@ -2997,3 +3008,4 @@ export default function Home() {
     </main>
   );
 }
+
