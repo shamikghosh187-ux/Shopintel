@@ -2305,6 +2305,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [heroSlide, setHeroSlide] = useState(0);
   const [finderCategory, setFinderCategory] = useState("Fashion");
+  const [finderSearch, setFinderSearch] = useState("");
   const [finderBudget, setFinderBudget] = useState("");
   const [finderPurpose, setFinderPurpose] = useState("Everyday use");
   const [finderPriority, setFinderPriority] = useState("Best overall value");
@@ -2431,7 +2432,10 @@ export default function Home() {
       "Performance and features": "performance",
     };
     const priorityTag = priorityTags[finderPriority] ?? "value";
-    const stopWords = new Set(["the", "and", "for", "with", "that", "this", "from", "you", "your", "any", "use", "need", "want"]);
+    const stopWords = new Set(["the", "and", "for", "with", "that", "this", "from", "you", "your", "any", "use", "need", "want", "find", "show", "best"]);
+    const searchTerms = finderSearch.toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((term) => term.length > 1 && !stopWords.has(term));
     const detailTerms = finderDetails.toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((term) => term.length > 2 && !stopWords.has(term));
@@ -2446,6 +2450,7 @@ export default function Home() {
         const searchText = [
           product.name,
           product.brand,
+          product.category,
           product.description,
           ...product.useCases,
           ...product.features,
@@ -2453,26 +2458,38 @@ export default function Home() {
           ...product.tags,
           ...(productColours[product.category] ?? []).map((colour) => colour.name),
         ].join(" ").toLowerCase();
+        const matchedSearchTerms = searchTerms.filter((term) => searchText.includes(term));
         const matchedDetailTerms = detailTerms.filter((term) => searchText.includes(term)).length;
         const useCaseMatch = product.useCases.includes(finderPurpose);
         const priorityMatch = product.priorityTags.includes(priorityTag);
+        const exactSearchMatch = finderSearch.trim().length > 0 && searchText.includes(finderSearch.trim().toLowerCase());
         const score =
+          matchedSearchTerms.length * 9 +
+          (exactSearchMatch ? 7 : 0) +
           (useCaseMatch ? 7 : 0) +
           (priorityMatch ? 5 : 0) +
           matchedDetailTerms * 3 +
           Math.min(product.useCases.length, 4) * 0.25 +
           (budget !== null && budget > 0 ? ((budget - product.price) / budget) * 0.5 : 0);
 
-        return { ...product, finderScore: score, useCaseMatch, priorityMatch, matchedDetailTerms };
-      });
+        return {
+          ...product,
+          finderScore: score,
+          useCaseMatch,
+          priorityMatch,
+          matchedDetailTerms,
+          matchedSearchTermCount: matchedSearchTerms.length,
+        };
+      })
+      .filter((product) => searchTerms.length === 0 || product.matchedSearchTermCount > 0);
 
     if (finderPriority === "Lowest price") {
-      ranked.sort((a, b) => a.price - b.price || b.finderScore - a.finderScore);
+      ranked.sort((a, b) => b.matchedSearchTermCount - a.matchedSearchTermCount || a.price - b.price || b.finderScore - a.finderScore);
     } else {
       ranked.sort((a, b) => b.finderScore - a.finderScore || a.price - b.price);
     }
     return ranked.slice(0, 4);
-  }, [finderCategory, finderBudget, finderPurpose, finderPriority, finderDetails]);
+  }, [finderCategory, finderSearch, finderBudget, finderPurpose, finderPriority, finderDetails]);
 
   const selectedProductData = demoProducts.find((product) => product.id === selectedProduct);
   const compareProducts = demoProducts.filter((product) => compareSelection.includes(product.id));
@@ -2569,6 +2586,24 @@ export default function Home() {
             <span className="finder-step">01 / 04</span>
           </div>
           <form className="finder-form" onSubmit={handleFinderSubmit}>
+            <label className="finder-field finder-field-wide">
+              <span>Search for a product <small>Optional</small></span>
+              <div className="finder-search-box">
+                <Search size={17} aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="Search products in Smart Finder"
+                  placeholder="Try sneakers, laptop, skincare, backpack..."
+                  value={finderSearch}
+                  onChange={(event) => { setFinderSearch(event.target.value); setFinderResult(false); }}
+                />
+                {finderSearch && (
+                  <button type="button" aria-label="Clear product search" onClick={() => { setFinderSearch(""); setFinderResult(false); }}>
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+            </label>
             <label className="finder-field">
               <span>What are you shopping for?</span>
               <select value={finderCategory} onChange={(event) => { setFinderCategory(event.target.value); setFinderResult(false); }}>
@@ -2619,10 +2654,11 @@ export default function Home() {
                 <div><small>TOP PRIORITY</small><strong>{finderPriority}</strong></div>
               </div>
               {finderDetails.trim() && <p className="finder-result-notes"><b>Your requirements:</b> {finderDetails.trim()}</p>}
+              {finderSearch.trim() && <p className="finder-result-notes"><b>Product search:</b> {finderSearch.trim()}</p>}
 
               <div className="finder-matches-heading">
                 <div><span>DEMO PRODUCT MATCHES</span><strong>{finderMatches.length} suggestions</strong></div>
-                <small>Ranked by your use, budget, details and priority</small>
+                <small>Ranked by your search, use, budget, details and priority</small>
               </div>
               {finderMatches.length > 0 ? (
                 <div className="finder-match-grid">
@@ -2653,6 +2689,7 @@ export default function Home() {
                         <div className="finder-match-reasons">
                           {product.useCaseMatch && <span><CheckCircle2 size={12} /> Fits intended use</span>}
                           {product.priorityMatch && <span><CheckCircle2 size={12} /> Fits your priority</span>}
+                          {product.matchedSearchTermCount > 0 && <span><Search size={12} /> {product.matchedSearchTermCount} search match{product.matchedSearchTermCount === 1 ? "" : "es"}</span>}
                           {product.matchedDetailTerms > 0 && <span>{product.matchedDetailTerms} requirement match{product.matchedDetailTerms === 1 ? "" : "es"}</span>}
                         </div>
                       </div>
@@ -2673,7 +2710,11 @@ export default function Home() {
                   ))}
                 </div>
               ) : (
-                <p className="finder-no-matches">No demo products in {finderCategory} fit this budget. Increase the budget or change the category to see sample matches.</p>
+                <p className="finder-no-matches">
+                  {finderSearch.trim()
+                    ? <>No demo products in {finderCategory} matched <strong>“{finderSearch.trim()}”</strong> within your selected budget. Try another keyword or adjust your filters.</>
+                    : <>No demo products in {finderCategory} fit this budget. Increase the budget or change the category to see sample matches.</>}
+                </p>
               )}
               <p className="finder-result-note">These are fictional test products with sample prices, not live retailer offers or verified availability.</p>
               <button type="button" className="finder-edit" onClick={() => setFinderResult(false)}>Edit my preferences</button>
