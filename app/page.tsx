@@ -2450,12 +2450,12 @@ export default function Home() {
       airpods: ["airpod", "airpods", "earbuds", "earphones", "earphone", "wireless audio"],
     };
     const normalizedSearch = finderSearch.toLowerCase()
-      .replace(/\\bear[\\s-]*phones?\\b/g, "earphone")
-      .replace(/\\bear[\\s-]*buds?\\b/g, "earbud")
-      .replace(/\\bhead[\\s-]*phones?\\b/g, "headphone")
-      .replace(/\\bhead[\\s-]*sets?\\b/g, "headset")
-      .replace(/\\bneck[\\s-]*bands?\\b/g, "neckband")
-      .replace(/\\bair[\\s-]*pods?\\b/g, "airpod");
+      .replace(/\bear[\s-]*phones?\b/g, "earphone")
+      .replace(/\bear[\s-]*buds?\b/g, "earbud")
+      .replace(/\bhead[\s-]*phones?\b/g, "headphone")
+      .replace(/\bhead[\s-]*sets?\b/g, "headset")
+      .replace(/\bneck[\s-]*bands?\b/g, "neckband")
+      .replace(/\bair[\s-]*pods?\b/g, "airpod");
     const searchTerms = normalizedSearch
       .split(/[^a-z0-9]+/)
       .filter((term) => term.length > 1 && !stopWords.has(term));
@@ -3008,4 +3008,3 @@ export default function Home() {
     </main>
   );
 }
-
