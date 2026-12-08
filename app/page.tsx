@@ -2304,7 +2304,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [heroSlide, setHeroSlide] = useState(0);
-  const [finderCategory, setFinderCategory] = useState("Fashion");
+  const [finderCategory, setFinderCategory] = useState("All categories");
   const [finderSearch, setFinderSearch] = useState("");
   const [finderBudget, setFinderBudget] = useState("");
   const [finderPurpose, setFinderPurpose] = useState("Everyday use");
@@ -2442,7 +2442,7 @@ export default function Home() {
 
     const ranked = demoProducts
       .filter((product) =>
-        product.category === finderCategory &&
+        (finderCategory === "All categories" || product.category === finderCategory) &&
         budgetIsValid &&
         (budget === null || product.price <= budget)
       )
@@ -2607,6 +2607,7 @@ export default function Home() {
             <label className="finder-field">
               <span>What are you shopping for?</span>
               <select value={finderCategory} onChange={(event) => { setFinderCategory(event.target.value); setFinderResult(false); }}>
+                <option value="All categories">All categories</option>
                 {categories.map((category) => <option key={category.name} value={category.name}>{category.name}</option>)}
               </select>
             </label>
@@ -2712,8 +2713,8 @@ export default function Home() {
               ) : (
                 <p className="finder-no-matches">
                   {finderSearch.trim()
-                    ? <>No demo products in {finderCategory} matched <strong>“{finderSearch.trim()}”</strong> within your selected budget. Try another keyword or adjust your filters.</>
-                    : <>No demo products in {finderCategory} fit this budget. Increase the budget or change the category to see sample matches.</>}
+                    ? <>No demo products{finderCategory === "All categories" ? "" : ` in ${finderCategory}`} matched <strong>“{finderSearch.trim()}”</strong> within your selected budget. Try another keyword or adjust your filters.</>
+                    : <>No demo products{finderCategory === "All categories" ? "" : ` in ${finderCategory}`} fit this budget. Increase the budget or change the category to see sample matches.</>}
                 </p>
               )}
               <p className="finder-result-note">These are fictional test products with sample prices, not live retailer offers or verified availability.</p>
