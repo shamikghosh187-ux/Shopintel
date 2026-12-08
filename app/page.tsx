@@ -2433,6 +2433,18 @@ export default function Home() {
     };
     const priorityTag = priorityTags[finderPriority] ?? "value";
     const stopWords = new Set(["the", "and", "for", "with", "that", "this", "from", "you", "your", "any", "use", "need", "want", "find", "show", "best"]);
+    const searchSynonyms: Record<string, string[]> = {
+      earphone: ["earphone", "earphones", "earbud", "earbuds", "headphone", "headphones", "tws", "airpod", "airpods", "in-ear"],
+      earphones: ["earphone", "earphones", "earbud", "earbuds", "headphone", "headphones", "tws", "airpod", "airpods", "in-ear"],
+      earbud: ["earbud", "earbuds", "earphone", "earphones", "headphone", "headphones", "tws", "airpod", "airpods", "in-ear"],
+      earbuds: ["earbud", "earbuds", "earphone", "earphones", "headphone", "headphones", "tws", "airpod", "airpods", "in-ear"],
+      headphone: ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "tws", "airpod", "airpods"],
+      headphones: ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "tws", "airpod", "airpods"],
+      headset: ["headset", "headphones", "earphones", "earbuds"],
+      tws: ["tws", "earbuds", "earphones", "earphone", "wireless audio"],
+      airpod: ["airpod", "airpods", "earbuds", "earphones", "earphone", "wireless audio"],
+      airpods: ["airpod", "airpods", "earbuds", "earphones", "earphone", "wireless audio"],
+    };
     const searchTerms = finderSearch.toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((term) => term.length > 1 && !stopWords.has(term));
@@ -2458,7 +2470,10 @@ export default function Home() {
           ...product.tags,
           ...(productColours[product.category] ?? []).map((colour) => colour.name),
         ].join(" ").toLowerCase();
-        const matchedSearchTerms = searchTerms.filter((term) => searchText.includes(term));
+        const matchedSearchTerms = searchTerms.filter((term) => {
+          const candidates = searchSynonyms[term] ?? [term];
+          return candidates.some((candidate) => searchText.includes(candidate));
+        });
         const matchedDetailTerms = detailTerms.filter((term) => searchText.includes(term)).length;
         const useCaseMatch = product.useCases.includes(finderPurpose);
         const priorityMatch = product.priorityTags.includes(priorityTag);
