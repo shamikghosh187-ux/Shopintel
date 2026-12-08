@@ -247,8 +247,7 @@ const demoProducts = [
     "tags": [
       "summer",
       "holiday",
-      "vacation",
-      "linen",
+      "vacation",      "linen",
       "lightweight",
       "shirt"
     ]
@@ -497,8 +496,7 @@ const demoProducts = [
       "Versatile design",
       "Easy outfit matching"
     ],
-    "priorityTags": [
-      "design",
+    "priorityTags": [      "design",
       "value"
     ],
     "tags": [
@@ -747,8 +745,7 @@ const demoProducts = [
       "value"
     ],
     "tags": [
-      "running",
-      "jogging",
+      "running",      "jogging",
       "sports",
       "gym",
       "athletic shoes"
@@ -997,8 +994,7 @@ const demoProducts = [
       "Communication utility",
       "Study-friendly use"
     ],
-    "priorityTags": [
-      "performance",
+    "priorityTags": [      "performance",
       "value"
     ],
     "tags": [
@@ -1247,8 +1243,7 @@ const demoProducts = [
       "SPF 50 label",
       "Daily sunscreen",
       "Lightweight formula concept",
-      "Sun-care category"
-    ],
+      "Sun-care category"    ],
     "strengths": [
       "Everyday sun-care utility",
       "Outdoor routine fit"
@@ -1497,8 +1492,7 @@ const demoProducts = [
       "Grooming routine",
       "Compact personal-care item"
     ],
-    "strengths": [
-      "Styling convenience",
+    "strengths": [      "Styling convenience",
       "Routine flexibility"
     ],
     "priorityTags": [
@@ -1747,8 +1741,7 @@ const demoProducts = [
     ],
     "features": [
       "LED lighting",
-      "Compact night-light format",
-      "Bedside placement",
+      "Compact night-light format",      "Bedside placement",
       "Ambient glow"
     ],
     "strengths": [
@@ -1997,8 +1990,7 @@ const demoProducts = [
       "Everyday use",
       "Travel",
       "Gifting"
-    ],
-    "features": [
+    ],    "features": [
       "Polarised-style label",
       "Sunglasses format",
       "Classic frame",
@@ -2247,8 +2239,7 @@ const productColours: Record<string, { name: string; hex: string }[]> = {
     { name: "Cherry", hex: "#C94E5B" },
     { name: "Sage", hex: "#91A78C" },
   ],
-  Footwear: [
-    { name: "White", hex: "#F3F3F0" },
+  Footwear: [    { name: "White", hex: "#F3F3F0" },
     { name: "Black", hex: "#262626" },
     { name: "Scarlet", hex: "#D33E3E" },
     { name: "Navy", hex: "#2A416C" },
@@ -2497,8 +2488,7 @@ export default function Home() {
           <a className="nav-active" href="#home" onClick={closeMenu}>Home</a>
           <a href="#categories" onClick={closeMenu}>Categories <ChevronDown size={14} /></a>
           <a href="#finder" onClick={closeMenu}>Smart Finder</a>
-          <a href="#categories" onClick={closeMenu}>Browse products</a>
-          <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
+          <a href="#categories" onClick={closeMenu}>Browse products</a>          <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
           <a href="#finder" onClick={closeMenu}>AI Guide</a>
           <a href="#footer" onClick={closeMenu}>More <ChevronDown size={14} /></a>
         </nav>
@@ -2607,6 +2597,7 @@ export default function Home() {
             <button className="finder-submit" type="submit">Build my shopping brief <ArrowRight size={17} /></button>
             <p className="finder-disclaimer">Matches are ranked against sample product descriptions, features and intended uses. Retailer stock and live prices are not connected.</p>
           </form>
+        </div>
           {finderResult && (
             <div className="finder-result" aria-live="polite">
               <div className="finder-result-top"><span>YOUR SHOPPING BRIEF</span><CheckCircle2 size={19} /></div>
@@ -2678,7 +2669,6 @@ export default function Home() {
               <button type="button" className="finder-edit" onClick={() => setFinderResult(false)}>Edit my preferences</button>
             </div>
           )}
-        </div>
       </section>
 
       <section className="categories-section" id="categories">
@@ -2747,8 +2737,7 @@ export default function Home() {
                   value={productSearch}
                   onChange={(event) => setProductSearch(event.target.value)}
                 />
-              </label>
-              <select aria-label="Sort category products" value={productSort} onChange={(event) => setProductSort(event.target.value)}>
+              </label>              <select aria-label="Sort category products" value={productSort} onChange={(event) => setProductSort(event.target.value)}>
                 <option value="featured">Featured</option>
                 <option value="price-low">Price: low to high</option>
                 <option value="price-high">Price: high to low</option>
