@@ -609,6 +609,52 @@ const demoProducts = [
   }
 ];
 
+
+const productColours: Record<string, { name: string; hex: string }[]> = {
+  Fashion: [
+    { name: "Black", hex: "#292929" },
+    { name: "Ivory", hex: "#EEE7D8" },
+    { name: "Cobalt", hex: "#3658C8" },
+    { name: "Cherry", hex: "#C94E5B" },
+    { name: "Sage", hex: "#91A78C" },
+  ],
+  Footwear: [
+    { name: "White", hex: "#F3F3F0" },
+    { name: "Black", hex: "#262626" },
+    { name: "Scarlet", hex: "#D33E3E" },
+    { name: "Navy", hex: "#2A416C" },
+    { name: "Sand", hex: "#CBB89B" },
+  ],
+  Electronics: [
+    { name: "Graphite", hex: "#444950" },
+    { name: "Silver", hex: "#BEC4CB" },
+    { name: "Arctic", hex: "#F1F3F5" },
+    { name: "Midnight", hex: "#263C68" },
+    { name: "Lilac", hex: "#B8A9D2" },
+  ],
+  Beauty: [
+    { name: "Rose", hex: "#D58FA2" },
+    { name: "Peach", hex: "#E5A58B" },
+    { name: "Berry", hex: "#843C62" },
+    { name: "Nude", hex: "#C99E83" },
+    { name: "Mint", hex: "#A7C9BC" },
+  ],
+  "Home & Living": [
+    { name: "Natural", hex: "#E3D7C3" },
+    { name: "Terracotta", hex: "#BB745A" },
+    { name: "Forest", hex: "#47745A" },
+    { name: "Mustard", hex: "#D2A52B" },
+    { name: "Charcoal", hex: "#494949" },
+  ],
+  Accessories: [
+    { name: "Gold", hex: "#C6A354" },
+    { name: "Silver", hex: "#B8BEC7" },
+    { name: "Tan", hex: "#B77F55" },
+    { name: "Black", hex: "#282828" },
+    { name: "Teal", hex: "#3D8988" },
+  ],
+};
+
 const benefits = [
   { icon: Zap, title: "Compare & Save", text: "Bring options and value into one clearer view." },
   { icon: ShieldCheck, title: "Thoughtful Choices", text: "Understand the details before you decide." },
@@ -635,10 +681,16 @@ export default function Home() {
   const [finderPriority, setFinderPriority] = useState("Best overall value");
   const [finderDetails, setFinderDetails] = useState("");
   const [finderResult, setFinderResult] = useState(false);
-  const [productCategory, setProductCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [productSearch, setProductSearch] = useState("");
   const [productSort, setProductSort] = useState("featured");
   const [shortlist, setShortlist] = useState<string[]>([]);
+  const [shortlistOnly, setShortlistOnly] = useState(false);
+  const [selectedColours, setSelectedColours] = useState<Record<string, string>>({});
+  const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
+  const [compareSelection, setCompareSelection] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareNotice, setCompareNotice] = useState("");
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -677,8 +729,22 @@ export default function Home() {
     [query],
   );
 
+  function openCategory(categoryName: string) {
+    setActiveCategory(categoryName);
+    setProductSearch("");
+    setShortlistOnly(false);
+    setCompareNotice("");
+    setCompareOpen(false);
+  }
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const exactMatch = categories.find((category) =>
+      category.name.toLowerCase() === query.trim().toLowerCase()
+    );
+    setActiveCategory(exactMatch?.name ?? null);
+    setProductSearch("");
+    setShortlistOnly(false);
     document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -687,14 +753,47 @@ export default function Home() {
     setFinderResult(true);
   }
 
+  function toggleShortlist(productId: string) {
+    setShortlist((current) =>
+      current.includes(productId)
+        ? current.filter((id) => id !== productId)
+        : [...current, productId]
+    );
+  }
+
+  function toggleCompare(productId: string) {
+    setCompareSelection((current) => {
+      if (current.includes(productId)) {
+        setCompareNotice("");
+        return current.filter((id) => id !== productId);
+      }
+      if (current.length >= 3) {
+        setCompareNotice("Compare up to three demo products at a time.");
+        return current;
+      }
+      setCompareNotice("");
+      return [...current, productId];
+    });
+  }
+
   const visibleProducts = useMemo(() => {
     const term = productSearch.trim().toLowerCase();
-    const filtered = demoProducts.filter((product) => (productCategory === "All" || product.category === productCategory) && (!term || (product.name + " " + product.brand + " " + product.category).toLowerCase().includes(term)));
+    const filtered = demoProducts.filter((product) => {
+      const matchesCategory = product.category === activeCategory;
+      const matchesTerm = !term || (
+        product.name + " " + product.brand + " " + product.category + " " +
+        (productColours[product.category] ?? []).map((colour) => colour.name).join(" ")
+      ).toLowerCase().includes(term);
+      const matchesShortlist = !shortlistOnly || shortlist.includes(product.id);
+      return matchesCategory && matchesTerm && matchesShortlist;
+    });
     if (productSort === "price-low") filtered.sort((a, b) => a.price - b.price);
     if (productSort === "price-high") filtered.sort((a, b) => b.price - a.price);
     return filtered;
-  }, [productCategory, productSearch, productSort]);
+  }, [activeCategory, productSearch, productSort, shortlist, shortlistOnly]);
 
+  const selectedProductData = demoProducts.find((product) => product.id === selectedProduct);
+  const compareProducts = demoProducts.filter((product) => compareSelection.includes(product.id));
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -716,9 +815,9 @@ export default function Home() {
           <a className="nav-active" href="#home" onClick={closeMenu}>Home</a>
           <a href="#categories" onClick={closeMenu}>Categories <ChevronDown size={14} /></a>
           <a href="#finder" onClick={closeMenu}>Smart Finder</a>
-          <a href="#products" onClick={closeMenu}>Demo Products</a>
-          <a href="#approach" onClick={closeMenu}>Compare</a>
-          <a href="#approach" onClick={closeMenu}>AI Guide</a>
+          <a href="#categories" onClick={closeMenu}>Browse products</a>
+          <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
+          <a href="#finder" onClick={closeMenu}>AI Guide</a>
           <a href="#footer" onClick={closeMenu}>More <ChevronDown size={14} /></a>
         </nav>
 
@@ -848,79 +947,207 @@ export default function Home() {
         <div className="section-heading" data-reveal>
           <div>
             <span className="section-kicker">01 — THE CATEGORY DIRECTORY</span>
-            <h2>Good finds start here.</h2>
+            <h2>{activeCategory ? activeCategory + " collection." : "Good finds start here."}</h2>
           </div>
-          <p>Explore six carefully organised worlds. Start with what you need, then compare with confidence.</p>
+          <p>{activeCategory
+            ? "Explore this category, choose a colour, shortlist favourites or compare up to three demo items."
+            : "Pick a category to open its own product collection. Every demo product lives inside its category."}</p>
         </div>
-        <div className="category-grid">
-          {filteredCategories.map((category, index) => (
-            <a className="category-card" data-reveal href="#approach" key={category.name} style={{ "--card-delay": index * 65 + "ms" } as CSSProperties & { "--card-delay": string }}>
-              <span className="category-art">
-                <Image
-                  src={category.image}
-                  alt={category.imageAlt}
-                  fill
-                  sizes="(max-width: 760px) 100vw, (max-width: 1120px) 50vw, 33vw"
-                  className="category-image"
-                  priority={index === 0}
+
+        {!activeCategory ? (
+          <>
+            <div className="category-grid">
+              {filteredCategories.map((category, index) => (
+                <button
+                  type="button"
+                  className="category-card"
+                  data-category={category.name.toLowerCase().replace(/[^a-z]+/g, "-")}
+                  data-reveal
+                  key={category.name}
+                  onClick={() => openCategory(category.name)}
+                  aria-label={"Open " + category.name + " products"}
+                  style={{ "--card-delay": index * 65 + "ms" } as CSSProperties & { "--card-delay": string }}
+                >
+                  <span className="category-art">
+                    <Image
+                      src={category.image}
+                      alt={category.imageAlt}
+                      fill
+                      sizes="(max-width: 760px) 100vw, (max-width: 1120px) 50vw, 33vw"
+                      className="category-image"
+                      priority={index === 0}
+                    />
+                    <span className="category-number">{category.number} / 06</span>
+                    <span className="category-image-label">OPEN COLLECTION</span>
+                  </span>
+                  <span className="category-card-footer">
+                    <span><strong>{category.name}</strong><small>{category.note}</small></span>
+                    <span className="category-arrow"><ArrowUpRight size={18} /></span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {filteredCategories.length === 0 && (
+              <div className="empty-search">No category matches “{query}”. Try Fashion, Footwear, Electronics, Beauty, Home or Accessories.</div>
+            )}
+            <p className="category-directory-note">60 fictional test listings · 10 products in each category · Demo data only</p>
+          </>
+        ) : (
+          <div className="category-catalogue" id="products" aria-live="polite">
+            <div className="catalogue-topline">
+              <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setProductSearch(""); setShortlistOnly(false); }}>
+                <ArrowRight size={15} /> All categories
+              </button>
+              <span className="catalogue-count">{visibleProducts.length} of 10 items shown</span>
+            </div>
+
+            <div className="catalogue-toolbar">
+              <label className="product-search">
+                <Search size={16} />
+                <input
+                  aria-label={"Search " + activeCategory + " products"}
+                  placeholder={"Search in " + activeCategory + "..."}
+                  value={productSearch}
+                  onChange={(event) => setProductSearch(event.target.value)}
                 />
-                <span className="category-number">{category.number} / 06</span>
-                <span className="category-image-label">EXPLORE CATEGORY</span>
-              </span>
-              <span className="category-card-footer">
-                <span><strong>{category.name}</strong><small>{category.note}</small></span>
-                <span className="category-arrow"><ArrowUpRight size={18} /></span>
-              </span>
-            </a>
-          ))}
-        </div>
-        {filteredCategories.length === 0 && (
-          <div className="empty-search">No category matches “{query}”. Try Fashion, Footwear, Electronics, Beauty, Home or Accessories.</div>
+              </label>
+              <select aria-label="Sort category products" value={productSort} onChange={(event) => setProductSort(event.target.value)}>
+                <option value="featured">Featured</option>
+                <option value="price-low">Price: low to high</option>
+                <option value="price-high">Price: high to low</option>
+              </select>
+              <button
+                type="button"
+                className={shortlistOnly ? "catalogue-toggle active" : "catalogue-toggle"}
+                onClick={() => setShortlistOnly((current) => !current)}
+              >
+                <Heart size={15} /> {shortlistOnly ? "Showing shortlist" : "My shortlist"} ({shortlist.filter((id) => demoProducts.some((product) => product.id === id && product.category === activeCategory)).length})
+              </button>
+              <button type="button" className="catalogue-toggle compare-toggle" onClick={() => setCompareOpen((current) => !current)}>
+                <SlidersHorizontal size={15} /> Compare ({compareSelection.length})
+              </button>
+            </div>
+
+            {compareNotice && <p className="compare-notice" role="status">{compareNotice}</p>}
+
+            <div className="products-meta">
+              <span>{activeCategory} · {visibleProducts.length} demo products</span>
+              <span>Fictional sample prices · No retailer offers</span>
+            </div>
+
+            <div className="product-grid">
+              {visibleProducts.map((product, index) => {
+                const colours = productColours[product.category] ?? [];
+                const chosenColour = colours.find((colour) => colour.name === selectedColours[product.id]) ?? colours[0];
+                return (
+                  <article className="product-card" key={product.id} style={{ "--card-delay": (index % 4) * 45 + "ms" } as CSSProperties & { "--card-delay": string }}>
+                    <button type="button" className="product-art-button" onClick={() => setSelectedProduct(product.id)} aria-label={"View " + product.name + " details"}>
+                      <span className="product-art" style={{ "--product-tint": chosenColour?.hex ?? "#635BFF" } as CSSProperties}>
+                        <span className="product-art-code">{product.category === "Home & Living" ? "H/L" : product.category.slice(0, 2).toUpperCase()}</span>
+                        <span className="demo-tag">DEMO ITEM</span>
+                        <span className="product-orbit" />
+                        <span className="product-art-open">View details <ArrowUpRight size={13} /></span>
+                      </span>
+                    </button>
+                    <div className="product-card-body">
+                      <div className="product-brand-row"><span>{product.brand}</span><span>{product.category}</span></div>
+                      <button type="button" className="product-title-button" onClick={() => setSelectedProduct(product.id)}>{product.name}</button>
+                      <p>{product.description}</p>
+                      <div className="product-price-row"><strong>₹{product.price.toLocaleString("en-IN")}</strong><del>₹{product.mrp.toLocaleString("en-IN")}</del><small>Sample price</small></div>
+
+                      <div className="product-colours">
+                        <span>Colour: <strong>{chosenColour?.name ?? "Sample"}</strong></span>
+                        <div className="colour-swatches" role="group" aria-label={"Choose a colour for " + product.name}>
+                          {colours.map((colour) => (
+                            <button
+                              type="button"
+                              key={colour.name}
+                              className={chosenColour?.name === colour.name ? "colour-swatch selected" : "colour-swatch"}
+                              style={{ backgroundColor: colour.hex }}
+                              title={colour.name}
+                              aria-label={colour.name}
+                              aria-pressed={chosenColour?.name === colour.name}
+                              onClick={() => setSelectedColours((current) => ({ ...current, [product.id]: colour.name }))}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="product-card-actions">
+                        <button type="button" className={shortlist.includes(product.id) ? "shortlist-button saved" : "shortlist-button"} onClick={() => toggleShortlist(product.id)}>
+                          {shortlist.includes(product.id) ? "♥ Shortlisted" : "+ Shortlist"}
+                        </button>
+                        <button type="button" className={compareSelection.includes(product.id) ? "compare-product-button selected" : "compare-product-button"} onClick={() => toggleCompare(product.id)}>
+                          {compareSelection.includes(product.id) ? "✓ Comparing" : "⇄ Compare"}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            {visibleProducts.length === 0 && (
+              <div className="empty-search">
+                {shortlistOnly
+                  ? "No shortlisted products in this category yet. Add a product to your shortlist first."
+                  : "No demo products match this search. Try another name or colour."}
+              </div>
+            )}
+            <p className="products-disclaimer">DEMO DATA ONLY · Fictional names, brands and sample prices · Colour choices are illustrative · No real stock, retailer links or availability</p>
+          </div>
+        )}
+
+        {compareOpen && (
+          <div className="compare-panel" aria-live="polite">
+            <div className="compare-panel-heading">
+              <div><span className="section-kicker">SHOPINTEL COMPARISON</span><h3>Compare your picks</h3></div>
+              <button type="button" className="compare-close" onClick={() => setCompareOpen(false)} aria-label="Close comparison"><X size={18} /></button>
+            </div>
+            {compareProducts.length === 0 ? (
+              <p className="compare-empty">Choose up to three products from any category using the Compare button on each product card. Your comparison will appear here.</p>
+            ) : (
+              <div className="compare-table-wrap">
+                <table className="compare-table">
+                  <thead><tr><th>Product</th><th>Category</th><th>Sample price</th><th>Selected colour</th><th /></tr></thead>
+                  <tbody>
+                    {compareProducts.map((product) => {
+                      const colours = productColours[product.category] ?? [];
+                      const chosenColour = colours.find((colour) => colour.name === selectedColours[product.id]) ?? colours[0];
+                      return (
+                        <tr key={product.id}>
+                          <td><strong>{product.name}</strong><small>{product.brand}</small></td>
+                          <td>{product.category}</td>
+                          <td>₹{product.price.toLocaleString("en-IN")}</td>
+                          <td><span className="compare-colour-dot" style={{ backgroundColor: chosenColour?.hex ?? "#ddd" }} />{chosenColour?.name ?? "Sample"}</td>
+                          <td><button type="button" className="compare-remove" onClick={() => toggleCompare(product.id)}>Remove</button></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         )}
       </section>
 
-
-      <section className="products-section" id="products">
-        <div className="section-heading" data-reveal>
-          <div><span className="section-kicker">03 — PRODUCT PLAYGROUND</span><h2>Explore the demo catalogue.</h2></div>
-          <p>60 sample products across all six categories. These are fictional test listings, not real retailer offers.</p>
+      {selectedProductData && (
+        <div className="product-modal-backdrop" onClick={() => setSelectedProduct(null)}>
+          <section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" onClick={(event) => event.stopPropagation()}>
+            <button type="button" className="product-modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close product details"><X size={19} /></button>
+            <span className="section-kicker">DEMO PRODUCT DETAILS</span>
+            <p className="product-modal-category">{selectedProductData.category} / {selectedProductData.brand}</p>
+            <h3 id="product-modal-title">{selectedProductData.name}</h3>
+            <p>{selectedProductData.description}</p>
+            <div className="product-modal-price"><strong>₹{selectedProductData.price.toLocaleString("en-IN")}</strong><del>₹{selectedProductData.mrp.toLocaleString("en-IN")}</del><small>Illustrative sample price only</small></div>
+            <p className="product-modal-note">This is a fictional test listing created for interface testing. It is not a live retailer offer and cannot be purchased here.</p>
+            <div className="product-modal-actions">
+              <button type="button" className="shortlist-button" onClick={() => toggleShortlist(selectedProductData.id)}>{shortlist.includes(selectedProductData.id) ? "♥ Shortlisted" : "+ Add to shortlist"}</button>
+              <button type="button" className="compare-product-button" onClick={() => toggleCompare(selectedProductData.id)}>{compareSelection.includes(selectedProductData.id) ? "✓ Comparing" : "⇄ Add to compare"}</button>
+            </div>
+          </section>
         </div>
-        <div className="products-toolbar">
-          <div className="product-filters" role="group" aria-label="Filter products by category">
-            {["All", ...categories.map((category) => category.name)].map((name) => (
-              <button type="button" key={name} className={productCategory === name ? "product-filter active" : "product-filter"} onClick={() => setProductCategory(name)}>{name}</button>
-            ))}
-          </div>
-          <div className="product-tools">
-            <label className="product-search"><Search size={16} /><input aria-label="Search demo products" placeholder="Search products..." value={productSearch} onChange={(event) => setProductSearch(event.target.value)} /></label>
-            <select aria-label="Sort demo products" value={productSort} onChange={(event) => setProductSort(event.target.value)}>
-              <option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
-            </select>
-          </div>
-        </div>
-        <div className="products-meta"><span>{visibleProducts.length} demo products</span><span>{shortlist.length} shortlisted</span></div>
-        <div className="product-grid">
-          {visibleProducts.map((product, index) => (
-            <article className="product-card" key={product.id} style={{ "--card-delay": (index % 4) * 45 + "ms" } as CSSProperties & { "--card-delay": string }}>
-              <div className="product-art">
-                <span className="product-art-code">{product.category === "Home & Living" ? "H/L" : product.category.slice(0,2).toUpperCase()}</span>
-                <span className="demo-tag">DEMO ITEM</span>
-                <span className="product-orbit" />
-              </div>
-              <div className="product-card-body">
-                <div className="product-brand-row"><span>{product.brand}</span><span>{product.category}</span></div>
-                <h3>{product.name}</h3><p>{product.description}</p>
-                <div className="product-price-row"><strong>₹{product.price.toLocaleString("en-IN")}</strong><del>₹{product.mrp.toLocaleString("en-IN")}</del><small>Sample price</small></div>
-                <button type="button" className={shortlist.includes(product.id) ? "shortlist-button saved" : "shortlist-button"} onClick={() => setShortlist((current) => current.includes(product.id) ? current.filter((id) => id !== product.id) : [...current, product.id])}>
-                  {shortlist.includes(product.id) ? "✓ Added to shortlist" : "+ Add to shortlist"}
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-        {visibleProducts.length === 0 && <div className="empty-search">No demo products match. Try another search or category.</div>}
-        <p className="products-disclaimer">Testing data only · Fictional product names, brands and prices · No purchase links or real availability</p>
-      </section>
+      )}
 
       <section className="why-section" id="why">
         <div className="why-intro" data-reveal>
