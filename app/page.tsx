@@ -65,6 +65,550 @@ const heroSlides = [
   { src: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2400&q=100", alt: "A modern fashion retail interior", label: "A BETTER WAY TO SHOP", detail: "DISCOVER / COMPARE / CHOOSE" },
 ];
 
+
+const demoProducts = [
+  {
+    "id": "demo-1",
+    "category": "Fashion",
+    "name": "Everyday Cotton Oversized T-Shirt",
+    "brand": "Northline",
+    "price": 649,
+    "mrp": 999,
+    "description": "Soft cotton feel with a relaxed everyday fit."
+  },
+  {
+    "id": "demo-2",
+    "category": "Fashion",
+    "name": "Classic Oxford Button-Down Shirt",
+    "brand": "Thread & Form",
+    "price": null,
+    "mrp": null,
+    "description": "A versatile shirt for work, study and weekends."
+  },
+  {
+    "id": "demo-3",
+    "category": "Fashion",
+    "name": "Straight-Fit Denim Jeans",
+    "brand": "Common Ground",
+    "price": null,
+    "mrp": null,
+    "description": "Clean straight fit designed for daily wear."
+  },
+  {
+    "id": "demo-4",
+    "category": "Fashion",
+    "name": "Lightweight Zip-Up Hoodie",
+    "brand": "Urban Loom",
+    "price": null,
+    "mrp": null,
+    "description": "An easy layering piece for cooler days."
+  },
+  {
+    "id": "demo-5",
+    "category": "Fashion",
+    "name": "Linen-Blend Summer Shirt",
+    "brand": "Coastline",
+    "price": null,
+    "mrp": null,
+    "description": "Breathable linen blend with a relaxed silhouette."
+  },
+  {
+    "id": "demo-6",
+    "category": "Fashion",
+    "name": "Minimal Everyday Kurta",
+    "brand": "Aarav Studio",
+    "price": 899,
+    "mrp": null,
+    "description": "A simple kurta for casual and festive occasions."
+  },
+  {
+    "id": "demo-7",
+    "category": "Fashion",
+    "name": "Women's Relaxed Fit Trousers",
+    "brand": "Mode Collective",
+    "price": null,
+    "mrp": null,
+    "description": "Tailored look with a comfortable relaxed fit."
+  },
+  {
+    "id": "demo-8",
+    "category": "Fashion",
+    "name": "Basic Crew-Neck Sweatshirt",
+    "brand": "Northline",
+    "price": 999,
+    "mrp": null,
+    "description": "A clean staple for everyday layering."
+  },
+  {
+    "id": "demo-9",
+    "category": "Fashion",
+    "name": "Printed Casual Co-ord Set",
+    "brand": "Mysa Edit",
+    "price": null,
+    "mrp": null,
+    "description": "A coordinated outfit for easy styling."
+  },
+  {
+    "id": "demo-10",
+    "category": "Fashion",
+    "name": "Classic Denim Jacket",
+    "brand": "Thread & Form",
+    "price": null,
+    "mrp": null,
+    "description": "A timeless outer layer for casual outfits."
+  },
+  {
+    "id": "demo-11",
+    "category": "Footwear",
+    "name": "Everyday Running Sneakers",
+    "brand": "StrideLab",
+    "price": null,
+    "mrp": null,
+    "description": "Cushioned everyday trainers for active routines."
+  },
+  {
+    "id": "demo-12",
+    "category": "Footwear",
+    "name": "Minimal White Low-Top Sneakers",
+    "brand": "Common Ground",
+    "price": null,
+    "mrp": null,
+    "description": "Clean low-top profile for everyday outfits."
+  },
+  {
+    "id": "demo-13",
+    "category": "Footwear",
+    "name": "Lightweight Walking Shoes",
+    "brand": "Pace & Co.",
+    "price": null,
+    "mrp": null,
+    "description": "Comfort-focused shoes for daily walks."
+  },
+  {
+    "id": "demo-14",
+    "category": "Footwear",
+    "name": "Classic Canvas High-Tops",
+    "brand": "Streetform",
+    "price": null,
+    "mrp": null,
+    "description": "Casual canvas shoes with a timeless shape."
+  },
+  {
+    "id": "demo-15",
+    "category": "Footwear",
+    "name": "Cushioned Sports Trainers",
+    "brand": "StrideLab",
+    "price": null,
+    "mrp": null,
+    "description": "Supportive trainers for gym and sports sessions."
+  },
+  {
+    "id": "demo-16",
+    "category": "Footwear",
+    "name": "Everyday Slide Sandals",
+    "brand": "Soleway",
+    "price": 599,
+    "mrp": 899,
+    "description": "Easy slip-on sandals for relaxed days."
+  },
+  {
+    "id": "demo-17",
+    "category": "Footwear",
+    "name": "Leather-Look Formal Loafers",
+    "brand": "Form & Sole",
+    "price": null,
+    "mrp": null,
+    "description": "Smart-casual loafers for polished outfits."
+  },
+  {
+    "id": "demo-18",
+    "category": "Footwear",
+    "name": "Trail-Inspired Outdoor Shoes",
+    "brand": "TerraStep",
+    "price": null,
+    "mrp": null,
+    "description": "Grippy style for light outdoor adventures."
+  },
+  {
+    "id": "demo-19",
+    "category": "Footwear",
+    "name": "Classic Running Shoes",
+    "brand": "Pace & Co.",
+    "price": null,
+    "mrp": null,
+    "description": "Versatile running shoes with a simple design."
+  },
+  {
+    "id": "demo-20",
+    "category": "Footwear",
+    "name": "Comfort Fit Casual Flats",
+    "brand": "Soleway",
+    "price": 899,
+    "mrp": null,
+    "description": "An easy pair for everyday wear."
+  },
+  {
+    "id": "demo-21",
+    "category": "Electronics",
+    "name": "Wireless Over-Ear Headphones",
+    "brand": "Audion",
+    "price": null,
+    "mrp": null,
+    "description": "Wireless listening with cushioned ear cups."
+  },
+  {
+    "id": "demo-22",
+    "category": "Electronics",
+    "name": "Compact Bluetooth Speaker",
+    "brand": "SoundNest",
+    "price": null,
+    "mrp": null,
+    "description": "Portable audio for desks and small rooms."
+  },
+  {
+    "id": "demo-23",
+    "category": "Electronics",
+    "name": "Smart Fitness Band",
+    "brand": "PulseTech",
+    "price": null,
+    "mrp": null,
+    "description": "Track daily activity and basic wellness metrics."
+  },
+  {
+    "id": "demo-24",
+    "category": "Electronics",
+    "name": "Mechanical Keyboard",
+    "brand": "Keycraft",
+    "price": null,
+    "mrp": null,
+    "description": "Tactile typing feel for study and desk setups."
+  },
+  {
+    "id": "demo-25",
+    "category": "Electronics",
+    "name": "Wireless Optical Mouse",
+    "brand": "ClickWorks",
+    "price": 699,
+    "mrp": 999,
+    "description": "A compact wireless mouse for everyday work."
+  },
+  {
+    "id": "demo-26",
+    "category": "Electronics",
+    "name": "1080p Webcam",
+    "brand": "ViewPoint",
+    "price": null,
+    "mrp": null,
+    "description": "A simple webcam for online classes and calls."
+  },
+  {
+    "id": "demo-27",
+    "category": "Electronics",
+    "name": "USB-C 20W Wall Charger",
+    "brand": "Voltwise",
+    "price": 599,
+    "mrp": 899,
+    "description": "Compact USB-C charging for compatible devices."
+  },
+  {
+    "id": "demo-28",
+    "category": "Electronics",
+    "name": "Portable SSD 500GB",
+    "brand": "DataDock",
+    "price": null,
+    "mrp": null,
+    "description": "Portable storage for files and backups."
+  },
+  {
+    "id": "demo-29",
+    "category": "Electronics",
+    "name": "Foldable Laptop Stand",
+    "brand": "DeskMode",
+    "price": 899,
+    "mrp": null,
+    "description": "Raise your laptop for a more comfortable desk setup."
+  },
+  {
+    "id": "demo-30",
+    "category": "Electronics",
+    "name": "Wireless Earbuds",
+    "brand": "Audion",
+    "price": null,
+    "mrp": null,
+    "description": "Compact earbuds for music and everyday calls."
+  },
+  {
+    "id": "demo-31",
+    "category": "Beauty",
+    "name": "Daily Hydration Face Moisturiser",
+    "brand": "Dew Theory",
+    "price": 349,
+    "mrp": 499,
+    "description": "A lightweight moisturiser for daily skincare."
+  },
+  {
+    "id": "demo-32",
+    "category": "Beauty",
+    "name": "Gentle Foaming Face Cleanser",
+    "brand": "Bare Basics",
+    "price": 299,
+    "mrp": 449,
+    "description": "A gentle daily cleanser for a simple routine."
+  },
+  {
+    "id": "demo-33",
+    "category": "Beauty",
+    "name": "SPF 50 Daily Sunscreen",
+    "brand": "Sunward",
+    "price": 499,
+    "mrp": 699,
+    "description": "Everyday sun protection in a lightweight formula."
+  },
+  {
+    "id": "demo-34",
+    "category": "Beauty",
+    "name": "Nourishing Hair Conditioner",
+    "brand": "Root & Ritual",
+    "price": 379,
+    "mrp": 549,
+    "description": "A conditioning step for a smoother hair feel."
+  },
+  {
+    "id": "demo-35",
+    "category": "Beauty",
+    "name": "Vitamin C Face Serum",
+    "brand": "Glowfield",
+    "price": 599,
+    "mrp": 899,
+    "description": "A brightening-focused serum for skincare routines."
+  },
+  {
+    "id": "demo-36",
+    "category": "Beauty",
+    "name": "Tinted Lip Balm",
+    "brand": "Petal Pop",
+    "price": 199,
+    "mrp": 299,
+    "description": "A simple lip balm with a hint of tint."
+  },
+  {
+    "id": "demo-37",
+    "category": "Beauty",
+    "name": "Body Lotion 200ml",
+    "brand": "Dew Theory",
+    "price": 329,
+    "mrp": 479,
+    "description": "Daily body moisturiser with a soft finish."
+  },
+  {
+    "id": "demo-38",
+    "category": "Beauty",
+    "name": "Gentle Micellar Cleanser",
+    "brand": "Bare Basics",
+    "price": 399,
+    "mrp": 599,
+    "description": "A no-rinse cleansing option for daily use."
+  },
+  {
+    "id": "demo-39",
+    "category": "Beauty",
+    "name": "Nourishing Hand Cream",
+    "brand": "Petal Pop",
+    "price": 179,
+    "mrp": 269,
+    "description": "A compact hand cream for everyday care."
+  },
+  {
+    "id": "demo-40",
+    "category": "Beauty",
+    "name": "Daily Hair Serum",
+    "brand": "Root & Ritual",
+    "price": 449,
+    "mrp": 649,
+    "description": "A finishing serum for a smoother-looking style."
+  },
+  {
+    "id": "demo-41",
+    "category": "Home & Living",
+    "name": "Minimal Ceramic Table Lamp",
+    "brand": "Hearth & Home",
+    "price": null,
+    "mrp": null,
+    "description": "A warm accent lamp for bedside or desk."
+  },
+  {
+    "id": "demo-42",
+    "category": "Home & Living",
+    "name": "Cotton Cushion Cover Set",
+    "brand": "Softspace",
+    "price": 499,
+    "mrp": 799,
+    "description": "Simple cushion covers to refresh a living space."
+  },
+  {
+    "id": "demo-43",
+    "category": "Home & Living",
+    "name": "Insulated Stainless Steel Bottle",
+    "brand": "Everyday Objects",
+    "price": 599,
+    "mrp": 899,
+    "description": "A reusable bottle for daily routines."
+  },
+  {
+    "id": "demo-44",
+    "category": "Home & Living",
+    "name": "Textured Ceramic Planter",
+    "brand": "Hearth & Home",
+    "price": 399,
+    "mrp": 599,
+    "description": "A clean planter for indoor greenery."
+  },
+  {
+    "id": "demo-45",
+    "category": "Home & Living",
+    "name": "Soft Knit Throw Blanket",
+    "brand": "Softspace",
+    "price": null,
+    "mrp": null,
+    "description": "A cosy throw for sofas and reading corners."
+  },
+  {
+    "id": "demo-46",
+    "category": "Home & Living",
+    "name": "Wooden Desk Organiser",
+    "brand": "DeskMode",
+    "price": 699,
+    "mrp": 999,
+    "description": "Keep stationery and small desk items together."
+  },
+  {
+    "id": "demo-47",
+    "category": "Home & Living",
+    "name": "LED Bedside Night Light",
+    "brand": "Luma Living",
+    "price": 549,
+    "mrp": 799,
+    "description": "A compact light for a calm bedside setup."
+  },
+  {
+    "id": "demo-48",
+    "category": "Home & Living",
+    "name": "Glass Storage Jar Set",
+    "brand": "Everyday Objects",
+    "price": 449,
+    "mrp": 699,
+    "description": "Reusable jars for organised kitchen storage."
+  },
+  {
+    "id": "demo-49",
+    "category": "Home & Living",
+    "name": "Minimal Wall Clock",
+    "brand": "Hearth & Home",
+    "price": 799,
+    "mrp": null,
+    "description": "A simple wall clock with a clean dial."
+  },
+  {
+    "id": "demo-50",
+    "category": "Home & Living",
+    "name": "Cotton Bath Towel Set",
+    "brand": "Softspace",
+    "price": 899,
+    "mrp": null,
+    "description": "Soft everyday towels for the bathroom."
+  },
+  {
+    "id": "demo-51",
+    "category": "Accessories",
+    "name": "Minimal Analog Wristwatch",
+    "brand": "Hourmark",
+    "price": null,
+    "mrp": null,
+    "description": "A clean everyday watch with a classic dial."
+  },
+  {
+    "id": "demo-52",
+    "category": "Accessories",
+    "name": "Everyday Crossbody Bag",
+    "brand": "Carrywell",
+    "price": null,
+    "mrp": null,
+    "description": "A compact bag for daily essentials."
+  },
+  {
+    "id": "demo-53",
+    "category": "Accessories",
+    "name": "Slim Card Holder",
+    "brand": "Form & Fold",
+    "price": 399,
+    "mrp": 599,
+    "description": "A minimal card holder for everyday carry."
+  },
+  {
+    "id": "demo-54",
+    "category": "Accessories",
+    "name": "Classic Polarised Sunglasses",
+    "brand": "Dayframe",
+    "price": 899,
+    "mrp": null,
+    "description": "A versatile frame for sunny days."
+  },
+  {
+    "id": "demo-55",
+    "category": "Accessories",
+    "name": "Stainless Steel Pendant Necklace",
+    "brand": "Mysa Edit",
+    "price": 699,
+    "mrp": 999,
+    "description": "A subtle accessory for everyday outfits."
+  },
+  {
+    "id": "demo-56",
+    "category": "Accessories",
+    "name": "Canvas Everyday Backpack",
+    "brand": "Carrywell",
+    "price": null,
+    "mrp": null,
+    "description": "A practical backpack for study and commuting."
+  },
+  {
+    "id": "demo-57",
+    "category": "Accessories",
+    "name": "Braided Casual Belt",
+    "brand": "Form & Fold",
+    "price": 499,
+    "mrp": 749,
+    "description": "A simple belt to finish casual looks."
+  },
+  {
+    "id": "demo-58",
+    "category": "Accessories",
+    "name": "Compact Travel Wallet",
+    "brand": "Waymark",
+    "price": 599,
+    "mrp": 899,
+    "description": "Organise cards and travel essentials."
+  },
+  {
+    "id": "demo-59",
+    "category": "Accessories",
+    "name": "Minimal Hoop Earrings",
+    "brand": "Mysa Edit",
+    "price": 349,
+    "mrp": 549,
+    "description": "Lightweight hoops with a simple finish."
+  },
+  {
+    "id": "demo-60",
+    "category": "Accessories",
+    "name": "Classic Baseball Cap",
+    "brand": "Dayframe",
+    "price": 449,
+    "mrp": 699,
+    "description": "An easy casual cap for everyday wear."
+  }
+];
+
 const benefits = [
   { icon: Zap, title: "Compare & Save", text: "Bring options and value into one clearer view." },
   { icon: ShieldCheck, title: "Thoughtful Choices", text: "Understand the details before you decide." },
@@ -91,6 +635,10 @@ export default function Home() {
   const [finderPriority, setFinderPriority] = useState("Best overall value");
   const [finderDetails, setFinderDetails] = useState("");
   const [finderResult, setFinderResult] = useState(false);
+  const [productCategory, setProductCategory] = useState("All");
+  const [productSearch, setProductSearch] = useState("");
+  const [productSort, setProductSort] = useState("featured");
+  const [shortlist, setShortlist] = useState<string[]>([]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -139,6 +687,14 @@ export default function Home() {
     setFinderResult(true);
   }
 
+  const visibleProducts = useMemo(() => {
+    const term = productSearch.trim().toLowerCase();
+    const filtered = demoProducts.filter((product) => (productCategory === "All" || product.category === productCategory) && (!term || (product.name + " " + product.brand + " " + product.category).toLowerCase().includes(term)));
+    if (productSort === "price-low") filtered.sort((a, b) => a.price - b.price);
+    if (productSort === "price-high") filtered.sort((a, b) => b.price - a.price);
+    return filtered;
+  }, [productCategory, productSearch, productSort]);
+
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -160,6 +716,7 @@ export default function Home() {
           <a className="nav-active" href="#home" onClick={closeMenu}>Home</a>
           <a href="#categories" onClick={closeMenu}>Categories <ChevronDown size={14} /></a>
           <a href="#finder" onClick={closeMenu}>Smart Finder</a>
+          <a href="#products" onClick={closeMenu}>Demo Products</a>
           <a href="#approach" onClick={closeMenu}>Compare</a>
           <a href="#approach" onClick={closeMenu}>AI Guide</a>
           <a href="#footer" onClick={closeMenu}>More <ChevronDown size={14} /></a>
@@ -320,6 +877,49 @@ export default function Home() {
         {filteredCategories.length === 0 && (
           <div className="empty-search">No category matches “{query}”. Try Fashion, Footwear, Electronics, Beauty, Home or Accessories.</div>
         )}
+      </section>
+
+
+      <section className="products-section" id="products">
+        <div className="section-heading" data-reveal>
+          <div><span className="section-kicker">03 — PRODUCT PLAYGROUND</span><h2>Explore the demo catalogue.</h2></div>
+          <p>60 sample products across all six categories. These are fictional test listings, not real retailer offers.</p>
+        </div>
+        <div className="products-toolbar">
+          <div className="product-filters" role="group" aria-label="Filter products by category">
+            {["All", ...categories.map((category) => category.name)].map((name) => (
+              <button type="button" key={name} className={productCategory === name ? "product-filter active" : "product-filter"} onClick={() => setProductCategory(name)}>{name}</button>
+            ))}
+          </div>
+          <div className="product-tools">
+            <label className="product-search"><Search size={16} /><input aria-label="Search demo products" placeholder="Search products..." value={productSearch} onChange={(event) => setProductSearch(event.target.value)} /></label>
+            <select aria-label="Sort demo products" value={productSort} onChange={(event) => setProductSort(event.target.value)}>
+              <option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
+            </select>
+          </div>
+        </div>
+        <div className="products-meta"><span>{visibleProducts.length} demo products</span><span>{shortlist.length} shortlisted</span></div>
+        <div className="product-grid">
+          {visibleProducts.map((product, index) => (
+            <article className="product-card" key={product.id} style={{ "--card-delay": (index % 4) * 45 + "ms" } as CSSProperties & { "--card-delay": string }}>
+              <div className="product-art">
+                <span className="product-art-code">{product.category === "Home & Living" ? "H/L" : product.category.slice(0,2).toUpperCase()}</span>
+                <span className="demo-tag">DEMO ITEM</span>
+                <span className="product-orbit" />
+              </div>
+              <div className="product-card-body">
+                <div className="product-brand-row"><span>{product.brand}</span><span>{product.category}</span></div>
+                <h3>{product.name}</h3><p>{product.description}</p>
+                <div className="product-price-row"><strong>₹{product.price.toLocaleString("en-IN")}</strong><del>₹{product.mrp.toLocaleString("en-IN")}</del><small>Sample price</small></div>
+                <button type="button" className={shortlist.includes(product.id) ? "shortlist-button saved" : "shortlist-button"} onClick={() => setShortlist((current) => current.includes(product.id) ? current.filter((id) => id !== product.id) : [...current, product.id])}>
+                  {shortlist.includes(product.id) ? "✓ Added to shortlist" : "+ Add to shortlist"}
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+        {visibleProducts.length === 0 && <div className="empty-search">No demo products match. Try another search or category.</div>}
+        <p className="products-disclaimer">Testing data only · Fictional product names, brands and prices · No purchase links or real availability</p>
       </section>
 
       <section className="why-section" id="why">
