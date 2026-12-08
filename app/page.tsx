@@ -795,7 +795,7 @@ export default function Home() {
               </select>
             </label>
             <label className="finder-field">
-              <span>What's your budget? <small>Optional</small></span>
+              <span>What&apos;s your budget? <small>Optional</small></span>
               <div className="finder-budget"><span>₹</span><input type="number" min="0" step="100" inputMode="numeric" placeholder="Enter budget" value={finderBudget} onChange={(event) => { setFinderBudget(event.target.value); setFinderResult(false); }} /></div>
             </label>
             <label className="finder-field">
@@ -947,7 +947,7 @@ export default function Home() {
         <div className="approach-mark"><BrandMark /></div>
         <div className="approach-copy" data-reveal>
           <span className="section-kicker">A BETTER WAY TO DECIDE</span>
-          <h2>Good shopping isn't about more options.<br /><em>It's about the right context.</em></h2>
+          <h2>Good shopping isn&apos;t about more options.<br /><em>It&apos;s about the right context.</em></h2>
           <p>ShopIntel is being built to help you explore products across retailers, understand the differences and choose with your own priorities in mind.</p>
           <a href="#categories" className="learn-link">Explore categories <ArrowRight size={16} /></a>
         </div>
