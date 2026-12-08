@@ -2520,7 +2520,7 @@ export default function Home() {
     const priorityTag = priorityTags[finderPriority] ?? "value";
     const stopWords = new Set(["the", "and", "for", "with", "that", "this", "from", "you", "your", "any", "use", "need", "want", "find", "show", "best", "all", "type", "types", "kind", "kinds", "of"]);
     const searchMatches = finderSearch.trim() ? searchProductList(demoProducts, finderSearch) : [];
-    const searchMatchesById = new Map(searchMatches.map((match) => [match.id, match]));
+    const searchMatchesById = new Map(searchMatches.map((match) => [match.id, match] as const));
     const detailTerms = finderDetails.toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((term) => term.length > 2 && !stopWords.has(term));
