@@ -102,7 +102,7 @@ const SEARCH_FAMILIES: SearchFamily[] = [
 const STOP_WORDS = new Set([
   "a", "an", "and", "are", "as", "at", "by", "for", "from", "in", "into",
   "is", "it", "of", "on", "or", "the", "to", "with", "all", "type", "types",
-  "kind", "kinds", "show", "find", "search", "best", "please", "me", "my",
+  "kind", "kinds", "show", "find", "search", "best", "please", "me", "my", "buy", "shop", "online", "under", "below", "less", "than", "rupees", "rs",
 ]);
 
 function normalizeText(value: string): string {
@@ -141,6 +141,21 @@ export function getProductSearchText(product: SearchableProduct): string {
   return normalizeText(parts.filter(Boolean).join(" "));
 }
 
+function getMatchedFamilies(normalizedQuery: string): Array<{ family: SearchFamily; matchedAliases: string[] }> {
+  return SEARCH_FAMILIES
+    .map((family) => ({
+      family,
+      matchedAliases: family.aliases.filter((alias) => {
+        const normalizedAlias = normalizeText(alias);
+        return normalizedQuery === normalizedAlias ||
+          normalizedQuery.startsWith(normalizedAlias + " ") ||
+          normalizedQuery.includes(" " + normalizedAlias + " ") ||
+          normalizedQuery.endsWith(" " + normalizedAlias);
+      }),
+    }))
+    .filter((match) => match.matchedAliases.length > 0);
+}
+
 export function expandProductSearchQuery(query: string): string[] {
   const normalized = normalizeText(query);
   if (!normalized) return [];
@@ -149,17 +164,8 @@ export function expandProductSearchQuery(query: string): string[] {
   const queryWords = normalized.split(" ").filter((word) => word.length > 1 && !STOP_WORDS.has(word));
   queryWords.forEach((word) => expanded.add(word));
 
-  for (const family of SEARCH_FAMILIES) {
-    const familyMatched = family.aliases.some((alias) => {
-      const normalizedAlias = normalizeText(alias);
-      return normalized === normalizedAlias ||
-        normalized.startsWith(normalizedAlias + " ") ||
-        normalized.includes(" " + normalizedAlias + " ") ||
-        normalized.endsWith(" " + normalizedAlias);
-    });
-    if (familyMatched) {
-      family.variants.forEach((variant) => expanded.add(normalizeText(variant)));
-    }
+  for (const { family } of getMatchedFamilies(normalized)) {
+    family.variants.forEach((variant) => expanded.add(normalizeText(variant)));
   }
 
   return [...expanded].filter(Boolean);
@@ -169,23 +175,44 @@ export function searchProductList<T extends SearchableProduct>(
   products: readonly T[],
   query: string,
 ): ProductSearchMatch<T>[] {
+  const normalizedQuery = normalizeText(query);
   const expandedTerms = expandProductSearchQuery(query);
   if (expandedTerms.length === 0) return [];
 
-  const normalizedQuery = normalizeText(query);
+  const queryWords = normalizedQuery.split(" ").filter((word) => word.length > 1 && !STOP_WORDS.has(word));
+  const matchedFamilies = getMatchedFamilies(normalizedQuery);
+  const familyWords = new Set(
+    matchedFamilies.flatMap(({ matchedAliases }) =>
+      matchedAliases.flatMap((alias) => normalizeText(alias).split(" "))
+    ),
+  );
+  // Ordinary qualifiers (for example "red", "cotton", "wireless") must also
+  // match. Synonym variants are alternatives within a family, not a reason
+  // to return unrelated products just because one synonym happened to match.
+  const requiredTerms = queryWords.filter((word) => !familyWords.has(word));
+
   return products
     .map((product) => {
       const text = getProductSearchText(product);
       const matchedTerms = expandedTerms.filter((term) => text.includes(term));
+      const familyMatch = matchedFamilies.length > 0
+        ? matchedFamilies.every(({ family }) =>
+            family.variants.some((variant) => text.includes(normalizeText(variant)))
+          )
+        : queryWords.every((term) => text.includes(term));
+      const requiredTermsMatch = requiredTerms.every((term) => text.includes(term));
       const exactTitleMatch = normalizeText(product.name).includes(normalizedQuery);
       const directPhraseMatch = text.includes(normalizedQuery);
       const score = matchedTerms.length * 4 + (directPhraseMatch ? 12 : 0) + (exactTitleMatch ? 18 : 0);
+
       return {
         ...product,
         finderScore: score,
         matchedSearchTermCount: matchedTerms.length,
+        searchPass: familyMatch && requiredTermsMatch,
       };
     })
-    .filter((product) => product.matchedSearchTermCount > 0)
+    .filter((product) => product.searchPass)
+    .map(({ searchPass: _searchPass, ...product }) => product)
     .sort((a, b) => b.finderScore - a.finderScore);
 }
