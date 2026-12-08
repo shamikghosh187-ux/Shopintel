@@ -81,8 +81,8 @@ const demoProducts = [
     "category": "Fashion",
     "name": "Classic Oxford Button-Down Shirt",
     "brand": "Thread & Form",
-    "price": null,
-    "mrp": null,
+    "price": 736,
+    "mrp": 990,
     "description": "A versatile shirt for work, study and weekends."
   },
   {
@@ -90,8 +90,8 @@ const demoProducts = [
     "category": "Fashion",
     "name": "Straight-Fit Denim Jeans",
     "brand": "Common Ground",
-    "price": null,
-    "mrp": null,
+    "price": 873,
+    "mrp": 1180,
     "description": "Clean straight fit designed for daily wear."
   },
   {
@@ -99,8 +99,8 @@ const demoProducts = [
     "category": "Fashion",
     "name": "Lightweight Zip-Up Hoodie",
     "brand": "Urban Loom",
-    "price": null,
-    "mrp": null,
+    "price": 1010,
+    "mrp": 1360,
     "description": "An easy layering piece for cooler days."
   },
   {
@@ -108,8 +108,8 @@ const demoProducts = [
     "category": "Fashion",
     "name": "Linen-Blend Summer Shirt",
     "brand": "Coastline",
-    "price": null,
-    "mrp": null,
+    "price": 1147,
+    "mrp": 1550,
     "description": "Breathable linen blend with a relaxed silhouette."
   },
   {
@@ -118,7 +118,7 @@ const demoProducts = [
     "name": "Minimal Everyday Kurta",
     "brand": "Aarav Studio",
     "price": 899,
-    "mrp": null,
+    "mrp": 1210,
     "description": "A simple kurta for casual and festive occasions."
   },
   {
@@ -126,8 +126,8 @@ const demoProducts = [
     "category": "Fashion",
     "name": "Women's Relaxed Fit Trousers",
     "brand": "Mode Collective",
-    "price": null,
-    "mrp": null,
+    "price": 1421,
+    "mrp": 1920,
     "description": "Tailored look with a comfortable relaxed fit."
   },
   {
@@ -136,7 +136,7 @@ const demoProducts = [
     "name": "Basic Crew-Neck Sweatshirt",
     "brand": "Northline",
     "price": 999,
-    "mrp": null,
+    "mrp": 1350,
     "description": "A clean staple for everyday layering."
   },
   {
@@ -144,8 +144,8 @@ const demoProducts = [
     "category": "Fashion",
     "name": "Printed Casual Co-ord Set",
     "brand": "Mysa Edit",
-    "price": null,
-    "mrp": null,
+    "price": 1695,
+    "mrp": 2290,
     "description": "A coordinated outfit for easy styling."
   },
   {
@@ -153,8 +153,8 @@ const demoProducts = [
     "category": "Fashion",
     "name": "Classic Denim Jacket",
     "brand": "Thread & Form",
-    "price": null,
-    "mrp": null,
+    "price": 1832,
+    "mrp": 2470,
     "description": "A timeless outer layer for casual outfits."
   },
   {
@@ -162,8 +162,8 @@ const demoProducts = [
     "category": "Footwear",
     "name": "Everyday Running Sneakers",
     "brand": "StrideLab",
-    "price": null,
-    "mrp": null,
+    "price": 1969,
+    "mrp": 2660,
     "description": "Cushioned everyday trainers for active routines."
   },
   {
@@ -171,8 +171,8 @@ const demoProducts = [
     "category": "Footwear",
     "name": "Minimal White Low-Top Sneakers",
     "brand": "Common Ground",
-    "price": null,
-    "mrp": null,
+    "price": 2106,
+    "mrp": 2840,
     "description": "Clean low-top profile for everyday outfits."
   },
   {
@@ -180,8 +180,8 @@ const demoProducts = [
     "category": "Footwear",
     "name": "Lightweight Walking Shoes",
     "brand": "Pace & Co.",
-    "price": null,
-    "mrp": null,
+    "price": 2243,
+    "mrp": 3030,
     "description": "Comfort-focused shoes for daily walks."
   },
   {
@@ -189,8 +189,8 @@ const demoProducts = [
     "category": "Footwear",
     "name": "Classic Canvas High-Tops",
     "brand": "Streetform",
-    "price": null,
-    "mrp": null,
+    "price": 2380,
+    "mrp": 3210,
     "description": "Casual canvas shoes with a timeless shape."
   },
   {
@@ -198,8 +198,8 @@ const demoProducts = [
     "category": "Footwear",
     "name": "Cushioned Sports Trainers",
     "brand": "StrideLab",
-    "price": null,
-    "mrp": null,
+    "price": 2517,
+    "mrp": 3400,
     "description": "Supportive trainers for gym and sports sessions."
   },
   {
@@ -216,8 +216,8 @@ const demoProducts = [
     "category": "Footwear",
     "name": "Leather-Look Formal Loafers",
     "brand": "Form & Sole",
-    "price": null,
-    "mrp": null,
+    "price": 2791,
+    "mrp": 3770,
     "description": "Smart-casual loafers for polished outfits."
   },
   {
@@ -225,8 +225,8 @@ const demoProducts = [
     "category": "Footwear",
     "name": "Trail-Inspired Outdoor Shoes",
     "brand": "TerraStep",
-    "price": null,
-    "mrp": null,
+    "price": 2928,
+    "mrp": 3950,
     "description": "Grippy style for light outdoor adventures."
   },
   {
@@ -234,8 +234,8 @@ const demoProducts = [
     "category": "Footwear",
     "name": "Classic Running Shoes",
     "brand": "Pace & Co.",
-    "price": null,
-    "mrp": null,
+    "price": 3065,
+    "mrp": 4140,
     "description": "Versatile running shoes with a simple design."
   },
   {
@@ -244,7 +244,7 @@ const demoProducts = [
     "name": "Comfort Fit Casual Flats",
     "brand": "Soleway",
     "price": 899,
-    "mrp": null,
+    "mrp": 1210,
     "description": "An easy pair for everyday wear."
   },
   {
@@ -252,8 +252,8 @@ const demoProducts = [
     "category": "Electronics",
     "name": "Wireless Over-Ear Headphones",
     "brand": "Audion",
-    "price": null,
-    "mrp": null,
+    "price": 3339,
+    "mrp": 4510,
     "description": "Wireless listening with cushioned ear cups."
   },
   {
@@ -261,8 +261,8 @@ const demoProducts = [
     "category": "Electronics",
     "name": "Compact Bluetooth Speaker",
     "brand": "SoundNest",
-    "price": null,
-    "mrp": null,
+    "price": 3476,
+    "mrp": 4690,
     "description": "Portable audio for desks and small rooms."
   },
   {
@@ -270,8 +270,8 @@ const demoProducts = [
     "category": "Electronics",
     "name": "Smart Fitness Band",
     "brand": "PulseTech",
-    "price": null,
-    "mrp": null,
+    "price": 613,
+    "mrp": 830,
     "description": "Track daily activity and basic wellness metrics."
   },
   {
@@ -279,8 +279,8 @@ const demoProducts = [
     "category": "Electronics",
     "name": "Mechanical Keyboard",
     "brand": "Keycraft",
-    "price": null,
-    "mrp": null,
+    "price": 750,
+    "mrp": 1010,
     "description": "Tactile typing feel for study and desk setups."
   },
   {
@@ -297,8 +297,8 @@ const demoProducts = [
     "category": "Electronics",
     "name": "1080p Webcam",
     "brand": "ViewPoint",
-    "price": null,
-    "mrp": null,
+    "price": 1024,
+    "mrp": 1380,
     "description": "A simple webcam for online classes and calls."
   },
   {
@@ -315,8 +315,8 @@ const demoProducts = [
     "category": "Electronics",
     "name": "Portable SSD 500GB",
     "brand": "DataDock",
-    "price": null,
-    "mrp": null,
+    "price": 1298,
+    "mrp": 1750,
     "description": "Portable storage for files and backups."
   },
   {
@@ -325,7 +325,7 @@ const demoProducts = [
     "name": "Foldable Laptop Stand",
     "brand": "DeskMode",
     "price": 899,
-    "mrp": null,
+    "mrp": 1210,
     "description": "Raise your laptop for a more comfortable desk setup."
   },
   {
@@ -333,8 +333,8 @@ const demoProducts = [
     "category": "Electronics",
     "name": "Wireless Earbuds",
     "brand": "Audion",
-    "price": null,
-    "mrp": null,
+    "price": 1572,
+    "mrp": 2120,
     "description": "Compact earbuds for music and everyday calls."
   },
   {
@@ -432,8 +432,8 @@ const demoProducts = [
     "category": "Home & Living",
     "name": "Minimal Ceramic Table Lamp",
     "brand": "Hearth & Home",
-    "price": null,
-    "mrp": null,
+    "price": 3079,
+    "mrp": 4160,
     "description": "A warm accent lamp for bedside or desk."
   },
   {
@@ -468,8 +468,8 @@ const demoProducts = [
     "category": "Home & Living",
     "name": "Soft Knit Throw Blanket",
     "brand": "Softspace",
-    "price": null,
-    "mrp": null,
+    "price": 627,
+    "mrp": 850,
     "description": "A cosy throw for sofas and reading corners."
   },
   {
@@ -505,7 +505,7 @@ const demoProducts = [
     "name": "Minimal Wall Clock",
     "brand": "Hearth & Home",
     "price": 799,
-    "mrp": null,
+    "mrp": 1080,
     "description": "A simple wall clock with a clean dial."
   },
   {
@@ -514,7 +514,7 @@ const demoProducts = [
     "name": "Cotton Bath Towel Set",
     "brand": "Softspace",
     "price": 899,
-    "mrp": null,
+    "mrp": 1210,
     "description": "Soft everyday towels for the bathroom."
   },
   {
@@ -522,8 +522,8 @@ const demoProducts = [
     "category": "Accessories",
     "name": "Minimal Analog Wristwatch",
     "brand": "Hourmark",
-    "price": null,
-    "mrp": null,
+    "price": 1449,
+    "mrp": 1960,
     "description": "A clean everyday watch with a classic dial."
   },
   {
@@ -531,8 +531,8 @@ const demoProducts = [
     "category": "Accessories",
     "name": "Everyday Crossbody Bag",
     "brand": "Carrywell",
-    "price": null,
-    "mrp": null,
+    "price": 1586,
+    "mrp": 2140,
     "description": "A compact bag for daily essentials."
   },
   {
@@ -550,7 +550,7 @@ const demoProducts = [
     "name": "Classic Polarised Sunglasses",
     "brand": "Dayframe",
     "price": 899,
-    "mrp": null,
+    "mrp": 1210,
     "description": "A versatile frame for sunny days."
   },
   {
@@ -567,8 +567,8 @@ const demoProducts = [
     "category": "Accessories",
     "name": "Canvas Everyday Backpack",
     "brand": "Carrywell",
-    "price": null,
-    "mrp": null,
+    "price": 2134,
+    "mrp": 2880,
     "description": "A practical backpack for study and commuting."
   },
   {
