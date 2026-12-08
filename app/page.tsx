@@ -734,7 +734,6 @@ export default function Home() {
     setProductSearch("");
     setShortlistOnly(false);
     setCompareNotice("");
-    setCompareOpen(false);
   }
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
@@ -762,18 +761,17 @@ export default function Home() {
   }
 
   function toggleCompare(productId: string) {
-    setCompareSelection((current) => {
-      if (current.includes(productId)) {
-        setCompareNotice("");
-        return current.filter((id) => id !== productId);
-      }
-      if (current.length >= 3) {
-        setCompareNotice("Compare up to three demo products at a time.");
-        return current;
-      }
+    if (compareSelection.includes(productId)) {
+      setCompareSelection((current) => current.filter((id) => id !== productId));
       setCompareNotice("");
-      return [...current, productId];
-    });
+      return;
+    }
+    if (compareSelection.length >= 3) {
+      setCompareNotice("Compare up to three demo products at a time.");
+      return;
+    }
+    setCompareSelection((current) => [...current, productId]);
+    setCompareNotice("");
   }
 
   const visibleProducts = useMemo(() => {
@@ -993,7 +991,7 @@ export default function Home() {
             <p className="category-directory-note">60 fictional test listings · 10 products in each category · Demo data only</p>
           </>
         ) : (
-          <div className="category-catalogue" id="products" aria-live="polite">
+          <div className="category-catalogue" id="products" data-category={activeCategory.toLowerCase().replace(/[^a-z]+/g, "-")} aria-live="polite">
             <div className="catalogue-topline">
               <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setProductSearch(""); setShortlistOnly(false); }}>
                 <ArrowRight size={15} /> All categories
