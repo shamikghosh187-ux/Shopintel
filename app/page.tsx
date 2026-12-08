@@ -2419,6 +2419,61 @@ export default function Home() {
     return filtered;
   }, [activeCategory, productSearch, productSort, shortlist, shortlistOnly]);
 
+
+  const finderMatches = useMemo(() => {
+    const budget = finderBudget.trim() ? Number(finderBudget) : null;
+    const budgetIsValid = budget === null || (Number.isFinite(budget) && budget >= 0);
+    const priorityTags: Record<string, string> = {
+      "Best overall value": "value",
+      "Lowest price": "value",
+      "Quality and durability": "quality",
+      "Design and style": "design",
+      "Performance and features": "performance",
+    };
+    const priorityTag = priorityTags[finderPriority] ?? "value";
+    const stopWords = new Set(["the", "and", "for", "with", "that", "this", "from", "you", "your", "any", "use", "need", "want"]);
+    const detailTerms = finderDetails.toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((term) => term.length > 2 && !stopWords.has(term));
+
+    const ranked = demoProducts
+      .filter((product) =>
+        product.category === finderCategory &&
+        budgetIsValid &&
+        (budget === null || product.price <= budget)
+      )
+      .map((product) => {
+        const searchText = [
+          product.name,
+          product.brand,
+          product.description,
+          ...product.useCases,
+          ...product.features,
+          ...product.strengths,
+          ...product.tags,
+          ...(productColours[product.category] ?? []).map((colour) => colour.name),
+        ].join(" ").toLowerCase();
+        const matchedDetailTerms = detailTerms.filter((term) => searchText.includes(term)).length;
+        const useCaseMatch = product.useCases.includes(finderPurpose);
+        const priorityMatch = product.priorityTags.includes(priorityTag);
+        const score =
+          (useCaseMatch ? 7 : 0) +
+          (priorityMatch ? 5 : 0) +
+          matchedDetailTerms * 3 +
+          Math.min(product.useCases.length, 4) * 0.25 +
+          (budget !== null && budget > 0 ? ((budget - product.price) / budget) * 0.5 : 0);
+
+        return { ...product, finderScore: score, useCaseMatch, priorityMatch, matchedDetailTerms };
+      });
+
+    if (finderPriority === "Lowest price") {
+      ranked.sort((a, b) => a.price - b.price || b.finderScore - a.finderScore);
+    } else {
+      ranked.sort((a, b) => b.finderScore - a.finderScore || a.price - b.price);
+    }
+    return ranked.slice(0, 4);
+  }, [finderCategory, finderBudget, finderPurpose, finderPriority, finderDetails]);
+
   const selectedProductData = demoProducts.find((product) => product.id === selectedProduct);
   const compareProducts = demoProducts.filter((product) => compareSelection.includes(product.id));
   const closeMenu = () => setMenuOpen(false);
@@ -2550,12 +2605,12 @@ export default function Home() {
               <textarea rows={2} maxLength={240} placeholder="E.g. lightweight, neutral colours, long battery life..." value={finderDetails} onChange={(event) => { setFinderDetails(event.target.value); setFinderResult(false); }} />
             </label>
             <button className="finder-submit" type="submit">Build my shopping brief <ArrowRight size={17} /></button>
-            <p className="finder-disclaimer">This creates your requirements. Product matches will appear once verified retailer data is connected.</p>
+            <p className="finder-disclaimer">Matches are ranked against sample product descriptions, features and intended uses. Retailer stock and live prices are not connected.</p>
           </form>
           {finderResult && (
             <div className="finder-result" aria-live="polite">
               <div className="finder-result-top"><span>YOUR SHOPPING BRIEF</span><CheckCircle2 size={19} /></div>
-              <h4>Your search, made clearer.</h4>
+              <h4>Products that fit your brief.</h4>
               <div className="finder-result-grid">
                 <div><small>CATEGORY</small><strong>{finderCategory}</strong></div>
                 <div><small>BUDGET</small><strong>{finderBudget ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(finderBudget)) : "Flexible"}</strong></div>
@@ -2563,7 +2618,40 @@ export default function Home() {
                 <div><small>TOP PRIORITY</small><strong>{finderPriority}</strong></div>
               </div>
               {finderDetails.trim() && <p className="finder-result-notes"><b>Your requirements:</b> {finderDetails.trim()}</p>}
-              <p className="finder-result-note">Your preferences are ready. Live product recommendations are not shown yet because ShopIntel has not connected verified retailer product feeds.</p>
+
+              <div className="finder-matches-heading">
+                <div><span>DEMO PRODUCT MATCHES</span><strong>{finderMatches.length} suggestions</strong></div>
+                <small>Ranked by your use, budget, details and priority</small>
+              </div>
+              {finderMatches.length > 0 ? (
+                <div className="finder-match-grid">
+                  {finderMatches.map((product) => (
+                    <article className="finder-match-card" key={product.id}>
+                      <div className="finder-match-topline"><span>{product.category}</span><strong>₹{product.price.toLocaleString("en-IN")}</strong></div>
+                      <h5>{product.name}</h5>
+                      <p>{product.description}</p>
+                      <div className="finder-match-features">
+                        {product.features.slice(0, 3).map((feature) => <span key={feature}>{feature}</span>)}
+                      </div>
+                      <div className="finder-match-reasons">
+                        {product.useCaseMatch && <span>Fits intended use</span>}
+                        {product.priorityMatch && <span>Fits your priority</span>}
+                        {product.matchedDetailTerms > 0 && <span>{product.matchedDetailTerms} requirement match{product.matchedDetailTerms === 1 ? "" : "es"}</span>}
+                      </div>
+                      <div className="finder-match-actions">
+                        <button type="button" onClick={() => setSelectedProduct(product.id)}>View details</button>
+                        <button type="button" onClick={() => {
+                          openCategory(product.category);
+                          document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
+                        }}>Open category</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="finder-no-matches">No demo products in {finderCategory} fit this budget. Increase the budget or change the category to see sample matches.</p>
+              )}
+              <p className="finder-result-note">These are fictional test products with sample prices, not live retailer offers or verified availability.</p>
               <button type="button" className="finder-edit" onClick={() => setFinderResult(false)}>Edit my preferences</button>
             </div>
           )}
@@ -2679,6 +2767,9 @@ export default function Home() {
                       <div className="product-brand-row"><span>{product.brand}</span><span>{product.category}</span></div>
                       <button type="button" className="product-title-button" onClick={() => setSelectedProduct(product.id)}>{product.name}</button>
                       <p>{product.description}</p>
+                      <div className="product-feature-preview">
+                        {product.features.slice(0, 2).map((feature) => <span key={feature}>{feature}</span>)}
+                      </div>
                       <div className="product-price-row"><strong>₹{product.price.toLocaleString("en-IN")}</strong><del>₹{product.mrp.toLocaleString("en-IN")}</del><small>Sample price</small></div>
 
                       <div className="product-colours">
@@ -2765,6 +2856,11 @@ export default function Home() {
             <p className="product-modal-category">{selectedProductData.category} / {selectedProductData.brand}</p>
             <h3 id="product-modal-title">{selectedProductData.name}</h3>
             <p>{selectedProductData.description}</p>
+            <div className="product-modal-specs">
+              <div><small>BEST FOR</small><p>{selectedProductData.useCases.join(" · ")}</p></div>
+              <div><small>KEY FEATURES</small><ul>{selectedProductData.features.map((feature) => <li key={feature}>{feature}</li>)}</ul></div>
+              <div><small>STRENGTHS</small><p>{selectedProductData.strengths.join(" · ")}</p></div>
+            </div>
             <div className="product-modal-price"><strong>₹{selectedProductData.price.toLocaleString("en-IN")}</strong><del>₹{selectedProductData.mrp.toLocaleString("en-IN")}</del><small>Illustrative sample price only</small></div>
             <p className="product-modal-note">This is a fictional test listing created for interface testing. It is not a live retailer offer and cannot be purchased here.</p>
             <div className="product-modal-actions">
