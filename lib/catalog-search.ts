@@ -19,7 +19,6 @@ export type SearchableProduct = {
   features?: string[];
   strengths?: string[];
   attributes?: Record<string, string | number | boolean | string[] | null | undefined>;
-  [key: string]: unknown;
 };
 
 export type ProductSearchMatch<T extends SearchableProduct> = T & {
