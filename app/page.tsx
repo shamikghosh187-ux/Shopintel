@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import {
   ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown, ChevronLeft, ChevronRight,
-  CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart,
+  CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart, Sparkles, SlidersHorizontal,
 } from "lucide-react";
 
 const categories = [
@@ -85,6 +85,12 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [heroSlide, setHeroSlide] = useState(0);
+  const [finderCategory, setFinderCategory] = useState("Fashion");
+  const [finderBudget, setFinderBudget] = useState("");
+  const [finderPurpose, setFinderPurpose] = useState("Everyday use");
+  const [finderPriority, setFinderPriority] = useState("Best overall value");
+  const [finderDetails, setFinderDetails] = useState("");
+  const [finderResult, setFinderResult] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -148,13 +154,13 @@ export default function Home() {
         <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
           <a className="nav-active" href="#home" onClick={closeMenu}>Home</a>
           <a href="#categories" onClick={closeMenu}>Categories <ChevronDown size={14} /></a>
-          <a href="#why" onClick={closeMenu}>Deals</a>
+          <a href="#finder" onClick={closeMenu}>Smart Finder</a>
           <a href="#approach" onClick={closeMenu}>Compare</a>
           <a href="#approach" onClick={closeMenu}>AI Guide</a>
           <a href="#footer" onClick={closeMenu}>More <ChevronDown size={14} /></a>
         </nav>
 
-        <a className="header-cta" href="#categories">Explore ShopIntel <ArrowUpRight size={15} /></a>
+        <a className="header-cta" href="#finder">Try Smart Finder <ArrowUpRight size={15} /></a>
       </header>
 
       <section className="hero-section">
@@ -204,6 +210,76 @@ export default function Home() {
           <span className="hero-slide-count">{String(heroSlide + 1).padStart(2, "0")} <i /> {String(heroSlides.length).padStart(2, "0")}</span>
         </div>
         <div className="hero-bottom-swoosh" />
+      </section>
+
+      <section className="finder-section" id="finder">
+        <div className="finder-intro" data-reveal>
+          <span className="section-kicker">02 — SHOP WITH A PLAN</span>
+          <h2>Find what fits.<br /><em>Not just what’s popular.</em></h2>
+          <p>Tell ShopIntel what you need, how much you want to spend and what matters most. We’ll turn it into a clear shopping brief.</p>
+          <div className="finder-proof"><span><SlidersHorizontal size={17} /> Preferences first</span><span><CheckCircle2 size={17} /> Your priorities stay in focus</span></div>
+        </div>
+        <div className="finder-panel" data-reveal>
+          <div className="finder-panel-heading">
+            <div className="finder-icon"><Sparkles size={20} /></div>
+            <div><span>SHOPINTEL SMART FINDER</span><h3>Build your shopping brief</h3></div>
+            <span className="finder-step">01 / 04</span>
+          </div>
+          <form className="finder-form" onSubmit={handleFinderSubmit}>
+            <label className="finder-field">
+              <span>What are you shopping for?</span>
+              <select value={finderCategory} onChange={(event) => { setFinderCategory(event.target.value); setFinderResult(false); }}>
+                {categories.map((category) => <option key={category.name} value={category.name}>{category.name}</option>)}
+              </select>
+            </label>
+            <label className="finder-field">
+              <span>What's your budget? <small>Optional</small></span>
+              <div className="finder-budget"><span>₹</span><input type="number" min="0" step="100" inputMode="numeric" placeholder="Enter budget" value={finderBudget} onChange={(event) => { setFinderBudget(event.target.value); setFinderResult(false); }} /></div>
+            </label>
+            <label className="finder-field">
+              <span>What will you use it for?</span>
+              <select value={finderPurpose} onChange={(event) => { setFinderPurpose(event.target.value); setFinderResult(false); }}>
+                <option>Everyday use</option>
+                <option>Work or study</option>
+                <option>Travel</option>
+                <option>Fitness and sports</option>
+                <option>Gifting</option>
+                <option>Special occasion</option>
+              </select>
+            </label>
+            <label className="finder-field">
+              <span>What matters most?</span>
+              <select value={finderPriority} onChange={(event) => { setFinderPriority(event.target.value); setFinderResult(false); }}>
+                <option>Best overall value</option>
+                <option>Lowest price</option>
+                <option>Quality and durability</option>
+                <option>Design and style</option>
+                <option>Performance and features</option>
+              </select>
+            </label>
+            <label className="finder-field finder-field-wide">
+              <span>Any specific requirements? <small>Optional</small></span>
+              <textarea rows={2} maxLength={240} placeholder="E.g. lightweight, neutral colours, long battery life..." value={finderDetails} onChange={(event) => { setFinderDetails(event.target.value); setFinderResult(false); }} />
+            </label>
+            <button className="finder-submit" type="submit">Build my shopping brief <ArrowRight size={17} /></button>
+            <p className="finder-disclaimer">This creates your requirements. Product matches will appear once verified retailer data is connected.</p>
+          </form>
+          {finderResult && (
+            <div className="finder-result" aria-live="polite">
+              <div className="finder-result-top"><span>YOUR SHOPPING BRIEF</span><CheckCircle2 size={19} /></div>
+              <h4>Your search, made clearer.</h4>
+              <div className="finder-result-grid">
+                <div><small>CATEGORY</small><strong>{finderCategory}</strong></div>
+                <div><small>BUDGET</small><strong>{finderBudget ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(finderBudget)) : "Flexible"}</strong></div>
+                <div><small>INTENDED USE</small><strong>{finderPurpose}</strong></div>
+                <div><small>TOP PRIORITY</small><strong>{finderPriority}</strong></div>
+              </div>
+              {finderDetails.trim() && <p className="finder-result-notes"><b>Your requirements:</b> {finderDetails.trim()}</p>}
+              <p className="finder-result-note">Your preferences are ready. Live product recommendations are not shown yet because ShopIntel has not connected verified retailer product feeds.</p>
+              <button type="button" className="finder-edit" onClick={() => setFinderResult(false)}>Edit my preferences</button>
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="categories-section" id="categories">
