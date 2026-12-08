@@ -7,6 +7,7 @@ import {
   CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart, Sparkles, SlidersHorizontal,
 } from "lucide-react";
 import { searchProductList } from "@/lib/catalog-search";
+import PersonalizedDiscovery from "@/components/personalized-discovery";
 
 const categories = [
   {
@@ -2617,6 +2618,7 @@ export default function Home() {
             <Search size={21} />
             <input
               aria-label="Search shopping categories"
+              data-shopintel-search
               placeholder="Explore fashion, footwear, electronics..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -2657,6 +2659,13 @@ export default function Home() {
         <div className="hero-bottom-swoosh" />
       </section>
 
+      <PersonalizedDiscovery
+        products={demoProducts}
+        shortlist={shortlist}
+        onOpenProduct={setSelectedProduct}
+        onToggleShortlist={toggleShortlist}
+      />
+
       <section className="finder-section" id="finder">
         <div className="finder-intro" data-reveal>
           <span className="section-kicker">02 — SHOP WITH A PLAN</span>
@@ -2678,6 +2687,7 @@ export default function Home() {
                 <input
                   type="search"
                   aria-label="Search products in Smart Finder"
+                  data-shopintel-search
                   placeholder="Try earphones, earbuds, headphones, sneakers..."
                   value={finderSearch}
                   onChange={(event) => { const value = event.target.value; setFinderSearch(value); setFinderVisibleCount(12); setFinderResult(Boolean(value.trim())); }}
@@ -2752,6 +2762,8 @@ export default function Home() {
                   {visibleFinderMatches.map((product, index) => (
                     <article
                       className="finder-match-card"
+                      data-shopintel-product-id={product.id}
+                      data-shopintel-product-category={product.category}
                       data-category={product.category.toLowerCase().replace(/[^a-z]+/g, "-")}
                       key={product.id}
                     >
@@ -2834,6 +2846,7 @@ export default function Home() {
                   type="button"
                   className="category-card"
                   data-category={category.name.toLowerCase().replace(/[^a-z]+/g, "-")}
+                  data-shopintel-category={category.name}
                   key={category.name}
                   onClick={() => openCategory(category.name)}
                   aria-label={"Open " + category.name + " products"}
@@ -2877,6 +2890,7 @@ export default function Home() {
                 <Search size={16} />
                 <input
                   aria-label={"Search " + activeCategory + " products"}
+                  data-shopintel-search
                   placeholder={"Search in " + activeCategory + "..."}
                   value={productSearch}
                   onChange={(event) => setProductSearch(event.target.value)}
@@ -2911,7 +2925,7 @@ export default function Home() {
                 const colours = productColours[product.category] ?? [];
                 const chosenColour = colours.find((colour) => colour.name === selectedColours[product.id]) ?? colours[0];
                 return (
-                  <article className="product-card" key={product.id} style={{ "--card-delay": (index % 4) * 45 + "ms" } as CSSProperties & { "--card-delay": string }}>
+                  <article className="product-card" key={product.id} data-shopintel-product-id={product.id} data-shopintel-product-category={product.category} style={{ "--card-delay": (index % 4) * 45 + "ms" } as CSSProperties & { "--card-delay": string }}>
                     <button type="button" className="product-art-button" onClick={() => setSelectedProduct(product.id)} aria-label={"View " + product.name + " details"}>
                       <span className="product-art" style={{ "--product-tint": chosenColour?.hex ?? "#635BFF" } as CSSProperties}>
                         <span className="product-art-code">{product.category === "Home & Living" ? "H/L" : product.category.slice(0, 2).toUpperCase()}</span>
@@ -3007,7 +3021,7 @@ export default function Home() {
 
       {selectedProductData && (
         <div className="product-modal-backdrop" onClick={() => setSelectedProduct(null)}>
-          <section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" onClick={(event) => event.stopPropagation()}>
+          <section className="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title" data-shopintel-product-id={selectedProductData.id} data-shopintel-product-category={selectedProductData.category} onClick={(event) => event.stopPropagation()}>
             <button type="button" className="product-modal-close" onClick={() => setSelectedProduct(null)} aria-label="Close product details"><X size={19} /></button>
             <span className="section-kicker">DEMO PRODUCT DETAILS</span>
             <p className="product-modal-category">{selectedProductData.category} / {selectedProductData.brand}</p>
