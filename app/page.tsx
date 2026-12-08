@@ -134,6 +134,11 @@ export default function Home() {
     document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
   }
 
+  function handleFinderSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFinderResult(true);
+  }
+
   const closeMenu = () => setMenuOpen(false);
 
   return (
