@@ -205,13 +205,15 @@ export function searchProductList<T extends SearchableProduct>(
       const score = matchedTerms.length * 4 + (directPhraseMatch ? 12 : 0) + (exactTitleMatch ? 18 : 0);
 
       return {
-        ...product,
-        finderScore: score,
-        matchedSearchTermCount: matchedTerms.length,
-        searchPass: familyMatch && requiredTermsMatch,
+        matches: familyMatch && requiredTermsMatch,
+        product: {
+          ...product,
+          finderScore: score,
+          matchedSearchTermCount: matchedTerms.length,
+        },
       };
     })
-    .filter((product) => product.searchPass)
-    .map(({ searchPass: _searchPass, ...product }) => product)
+    .filter((entry) => entry.matches)
+    .map((entry) => entry.product)
     .sort((a, b) => b.finderScore - a.finderScore);
 }
