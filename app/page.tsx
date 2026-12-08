@@ -2747,6 +2747,7 @@ export default function Home() {
                 <small>Ranked by your search, use, budget, details and priority</small>
               </div>
               {finderMatches.length > 0 ? (
+                <>
                 <div className="finder-match-grid">
                   {visibleFinderMatches.map((product, index) => (
                     <article
@@ -2800,6 +2801,7 @@ export default function Home() {
                     Show 12 more products ({finderMatches.length - visibleFinderMatches.length} remaining)
                   </button>
                 )}
+                </>
               ) : (
                 <p className="finder-no-matches">
                   {finderSearch.trim()
