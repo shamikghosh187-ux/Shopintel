@@ -209,6 +209,7 @@ export default function PersonalizedDiscovery({
 
     const dwellLogged = new Set<string>();
     const pendingTimers = new Map<Element, number>();
+    const observedElements = new WeakSet<Element>();
     let searchTimer: number | undefined;
 
     const observer = new IntersectionObserver((entries) => {
@@ -236,8 +237,8 @@ export default function PersonalizedDiscovery({
 
     const observeProductCards = () => {
       document.querySelectorAll<HTMLElement>("[data-shopintel-product-id]").forEach((element) => {
-        if (element.dataset.shopintelObserved === "true") return;
-        element.dataset.shopintelObserved = "true";
+        if (observedElements.has(element)) return;
+        observedElements.add(element);
         observer.observe(element);
       });
     };
@@ -324,7 +325,7 @@ export default function PersonalizedDiscovery({
   );
 
   const enableMemory = () => {
-    writeMemory({ enabled: true, events: [] });
+    writeMemory({ enabled: true, events: memory.events });
     setMemory(readMemory());
   };
 
