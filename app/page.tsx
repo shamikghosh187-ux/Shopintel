@@ -2625,25 +2625,48 @@ export default function Home() {
               </div>
               {finderMatches.length > 0 ? (
                 <div className="finder-match-grid">
-                  {finderMatches.map((product) => (
-                    <article className="finder-match-card" key={product.id}>
-                      <div className="finder-match-topline"><span>{product.category}</span><strong>₹{product.price.toLocaleString("en-IN")}</strong></div>
-                      <h5>{product.name}</h5>
-                      <p>{product.description}</p>
-                      <div className="finder-match-features">
-                        {product.features.slice(0, 3).map((feature) => <span key={feature}>{feature}</span>)}
+                  {finderMatches.map((product, index) => (
+                    <article
+                      className="finder-match-card"
+                      data-category={product.category.toLowerCase().replace(/[^a-z]+/g, "-")}
+                      key={product.id}
+                    >
+                      <div className="finder-match-art" aria-hidden="true">
+                        <span className="finder-match-rank">{String(index + 1).padStart(2, "0")} / 04</span>
+                        <strong className="finder-match-glyph">
+                          {product.category === "Home & Living" ? "H/L" : product.category === "Electronics" ? "EL" : product.category.slice(0, 2).toUpperCase()}
+                        </strong>
+                        <span className="finder-match-art-caption">SHOPINTEL PICK</span>
                       </div>
-                      <div className="finder-match-reasons">
-                        {product.useCaseMatch && <span>Fits intended use</span>}
-                        {product.priorityMatch && <span>Fits your priority</span>}
-                        {product.matchedDetailTerms > 0 && <span>{product.matchedDetailTerms} requirement match{product.matchedDetailTerms === 1 ? "" : "es"}</span>}
+
+                      <div className="finder-match-main">
+                        <div className="finder-match-topline">
+                          <span>{product.category}</span>
+                          <small>{product.brand}</small>
+                        </div>
+                        <h5>{product.name}</h5>
+                        <p>{product.description}</p>
+                        <div className="finder-match-features">
+                          {product.features.slice(0, 3).map((feature) => <span key={feature}>{feature}</span>)}
+                        </div>
+                        <div className="finder-match-reasons">
+                          {product.useCaseMatch && <span><CheckCircle2 size={12} /> Fits intended use</span>}
+                          {product.priorityMatch && <span><CheckCircle2 size={12} /> Fits your priority</span>}
+                          {product.matchedDetailTerms > 0 && <span>{product.matchedDetailTerms} requirement match{product.matchedDetailTerms === 1 ? "" : "es"}</span>}
+                        </div>
                       </div>
-                      <div className="finder-match-actions">
-                        <button type="button" onClick={() => setSelectedProduct(product.id)}>View details</button>
-                        <button type="button" onClick={() => {
-                          openCategory(product.category);
-                          document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
-                        }}>Open category</button>
+
+                      <div className="finder-match-side">
+                        <div className="finder-match-price">
+                          <small>DEMO PRICE</small>
+                          <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+                        </div>
+                        <button type="button" className="finder-match-detail" onClick={() => setSelectedProduct(product.id)}>
+                          View details <ArrowUpRight size={14} />
+                        </button>
+                        <button type="button" className={shortlist.includes(product.id) ? "finder-match-save saved" : "finder-match-save"} onClick={() => toggleShortlist(product.id)}>
+                          <Heart size={13} /> {shortlist.includes(product.id) ? "Saved" : "Save item"}
+                        </button>
                       </div>
                     </article>
                   ))}
