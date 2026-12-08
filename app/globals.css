@@ -247,8 +247,7 @@ main { width: 100%; min-width: 0; overflow: clip; }
   .finder-form { grid-template-columns: 1fr; gap: 14px; }
   .finder-field-wide, .finder-submit, .finder-disclaimer { grid-column: 1; }
   .finder-result { padding: 15px; }
-  .finder-result h4 { font-size: 19px; }
-  .finder-result-grid { gap: 8px; }
+  .finder-result h4 { font-size: 19px; }  .finder-result-grid { gap: 8px; }
   .finder-result-grid > div { padding: 10px; }
   .categories-section { padding: 49px 18px 54px; }
   .section-heading { display: block; margin-bottom: 20px; }
@@ -497,8 +496,7 @@ main { width: 100%; min-width: 0; overflow: clip; }
 .compare-remove { padding: 5px 8px; border: 1px solid #E6E6E6; border-radius: 6px; color: #A34D4D; background: #fff; font-size: 8px; font-weight: 700; cursor: pointer; }
 
 .product-modal-backdrop {
-  position: fixed; z-index: 80; inset: 0; padding: 20px;
-  display: grid; place-items: center;
+  position: fixed; z-index: 80; inset: 0; padding: 20px;  display: grid; place-items: center;
   background: #10101888; backdrop-filter: blur(8px);
 }
 .product-modal {
@@ -747,8 +745,7 @@ main { width: 100%; min-width: 0; overflow: clip; }
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }
 
-/* Product descriptions and structured attributes */
-.product-feature-preview { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+/* Product descriptions and structured attributes */.product-feature-preview { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .product-feature-preview span {
   padding: 4px 6px; border-radius: 5px; color: #65617B; background: #F5F4FB;
   font-size: 7px; font-weight: 650;
@@ -800,4 +797,97 @@ main { width: 100%; min-width: 0; overflow: clip; }
   .finder-match-art { min-height: 110px; }
   .finder-match-glyph { font-size: 19px; }
   .finder-match-features span, .finder-match-reasons span { font-size: 5px; }
+}
+
+/* Smart Finder results use the full section width, with products arranged side by side. */
+.finder-result {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin-top: 4px;
+}
+.finder-match-grid {
+  width: 100%;
+  max-width: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+.finder-match-card {
+  min-width: 0;
+  height: 100%;
+  padding: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 148px minmax(0, 1fr) auto;
+  gap: 0;
+}
+.finder-match-art {
+  width: 100%;
+  height: 148px;
+  min-height: 148px;
+}
+.finder-match-main {
+  min-width: 0;
+  padding: 12px 4px 11px;
+}
+.finder-match-card h5 {
+  margin-top: 9px;
+  font-size: 15px;
+}
+.finder-match-card > .finder-match-main > p {
+  font-size: 9px;
+  -webkit-line-clamp: 4;
+}
+.finder-match-features span,
+.finder-match-reasons span {
+  font-size: 7px;
+}
+.finder-match-side {
+  min-width: 0;
+  padding: 11px 4px 2px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+  border-left: 0;
+  border-top: 1px solid #F0EFF4;
+}
+.finder-match-price {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+.finder-match-price small { font-size: 7px; }
+.finder-match-price strong { font-size: 20px; }
+.finder-match-detail,
+.finder-match-save {
+  min-height: 36px;
+  font-size: 8px;
+}
+@media (max-width: 1120px) {
+  .finder-match-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .finder-match-card { grid-template-rows: 138px minmax(0, 1fr) auto; }
+  .finder-match-art { height: 138px; min-height: 138px; }
+}
+@media (max-width: 760px) {
+  .finder-result { grid-column: 1 / -1; }
+  .finder-match-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .finder-match-card { padding: 8px; grid-template-rows: 116px minmax(0, 1fr) auto; }
+  .finder-match-art { height: 116px; min-height: 116px; }
+  .finder-match-main { padding: 9px 2px; }
+  .finder-match-card h5 { font-size: 12px; }
+  .finder-match-card > .finder-match-main > p { font-size: 8px; }
+  .finder-match-price { flex-wrap: wrap; }
+  .finder-match-price strong { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .finder-match-grid { grid-template-columns: 1fr; }
+  .finder-match-card { grid-template-rows: 132px minmax(0, 1fr) auto; }
+  .finder-match-art { height: 132px; min-height: 132px; }
+  .finder-match-card h5 { font-size: 14px; }
+  .finder-match-card > .finder-match-main > p { font-size: 9px; }
 }
