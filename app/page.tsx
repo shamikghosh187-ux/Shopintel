@@ -2756,7 +2756,7 @@ export default function Home() {
                       key={product.id}
                     >
                       <div className="finder-match-art" aria-hidden="true">
-                        <span className="finder-match-rank">{String(index + 1).padStart(2, "0")} / 04</span>
+                        <span className="finder-match-rank">{String(index + 1).padStart(2, "0")} / {String(finderMatches.length).padStart(2, "0")}</span>
                         <strong className="finder-match-glyph">
                           {product.category === "Home & Living" ? "H/L" : product.category === "Electronics" ? "EL" : product.category.slice(0, 2).toUpperCase()}
                         </strong>
