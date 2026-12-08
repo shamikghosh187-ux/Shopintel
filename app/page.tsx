@@ -960,7 +960,6 @@ export default function Home() {
                   type="button"
                   className="category-card"
                   data-category={category.name.toLowerCase().replace(/[^a-z]+/g, "-")}
-                  data-reveal
                   key={category.name}
                   onClick={() => openCategory(category.name)}
                   aria-label={"Open " + category.name + " products"}
@@ -993,7 +992,7 @@ export default function Home() {
         ) : (
           <div className="category-catalogue" id="products" data-category={activeCategory.toLowerCase().replace(/[^a-z]+/g, "-")} aria-live="polite">
             <div className="catalogue-topline">
-              <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setProductSearch(""); setShortlistOnly(false); }}>
+              <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setQuery(""); setProductSearch(""); setShortlistOnly(false); setCompareOpen(false); setCompareNotice(""); }}>
                 <ArrowRight size={15} /> All categories
               </button>
               <span className="catalogue-count">{visibleProducts.length} of 10 items shown</span>
