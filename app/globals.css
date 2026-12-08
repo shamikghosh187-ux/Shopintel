@@ -894,3 +894,55 @@ main { width: 100%; min-width: 0; overflow: clip; }
   .finder-match-card h5 { font-size: 14px; }
   .finder-match-card > .finder-match-main > p { font-size: 9px; }
 }
+
+/* Smart Finder product search: integrated with the recommendation form. */
+.finder-search-box {
+  height: 45px;
+  min-width: 0;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #E1E1E1;
+  border-radius: 9px;
+  background: #fff;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.finder-search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #635BFF17;
+}
+.finder-search-box > svg {
+  flex: 0 0 auto;
+  color: #858585;
+}
+.finder-search-box input {
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  color: #292929;
+  background: transparent;
+  box-shadow: none !important;
+}
+.finder-search-box input:focus {
+  border: 0;
+  box-shadow: none !important;
+}
+.finder-search-box input::placeholder { color: #A0A0A0; }
+.finder-search-box button {
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #777;
+  background: #F3F3F3;
+  cursor: pointer;
+  transition: color .18s ease, background .18s ease;
+}
+.finder-search-box button:hover { color: var(--accent); background: var(--accent-soft); }
