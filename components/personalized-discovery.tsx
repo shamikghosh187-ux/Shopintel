@@ -384,8 +384,8 @@ export default function PersonalizedDiscovery({
                 <article className={styles.productCard} key={product.id}>
                   <div className={styles.productArtwork} data-category={product.category}>
                     <span className={styles.artIndex}>SHOPINTEL / DISCOVERY</span>
-                    <strong>{product.category === "Home & Living" ? "H/L" : product.category.slice(0, 2).toUpperCase()}</strong>
-                    <span className={styles.artCategory}>{product.category}</span>
+                    <strong>{(product.category ?? "Other") === "Home & Living" ? "H/L" : (product.category ?? "Other").slice(0, 2).toUpperCase()}</strong>
+                    <span className={styles.artCategory}>{product.category ?? "Other"}</span>
                   </div>
                   <div className={styles.productContent}>
                     <div className={styles.productMeta}><span>{product.brand}</span><span>{product.category}</span></div>
