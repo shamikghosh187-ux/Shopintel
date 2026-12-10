@@ -2612,9 +2612,7 @@ export default function Home() {
       return;
     }
     const productId = collectionModalProductId;
-    const id = typeof window !== "undefined" && "crypto" in window && "randomUUID" in window.crypto
-      ? window.crypto.randomUUID()
-      : `collection-${Date.now()}`;
+    const id = `collection-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     setCollections((current) => [
       ...current,
       { id, name, productIds: productId ? [productId] : [], createdAt: Date.now() },
