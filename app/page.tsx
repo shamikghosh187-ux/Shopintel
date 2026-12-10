@@ -2402,12 +2402,37 @@ export default function Home() {
   const [productSearch, setProductSearch] = useState("");
   const [productSort, setProductSort] = useState("featured");
   const [shortlist, setShortlist] = useState<string[]>([]);
+  const [shortlistHydrated, setShortlistHydrated] = useState(false);
   const [shortlistOnly, setShortlistOnly] = useState(false);
   const [selectedColours, setSelectedColours] = useState<Record<string, string>>({});
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
   const [compareSelection, setCompareSelection] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [compareNotice, setCompareNotice] = useState("");
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("shopintel:saved-products:v1") ?? "[]") as unknown;
+      if (Array.isArray(stored)) {
+        setShortlist(stored.filter((id): id is string =>
+          typeof id === "string" && demoProducts.some((product) => product.id === id)
+        ));
+      }
+    } catch {
+      // Saved products remain usable for this session if browser storage is unavailable.
+    } finally {
+      setShortlistHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!shortlistHydrated) return;
+    try {
+      window.localStorage.setItem("shopintel:saved-products:v1", JSON.stringify(shortlist));
+    } catch {
+      // Keep the in-memory shortlist available when storage is full or restricted.
+    }
+  }, [shortlist, shortlistHydrated]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -2453,15 +2478,32 @@ export default function Home() {
     setCompareNotice("");
   }
 
+  function runGlobalSearch(value: string) {
+    const searchTerm = value.trim();
+    setQuery(searchTerm);
+    const exactMatch = categories.find((category) =>
+      category.name.toLowerCase() === searchTerm.toLowerCase()
+    );
+
+    if (!searchTerm) {
+      setActiveCategory(null);
+      setProductSearch("");
+    } else if (exactMatch) {
+      setActiveCategory(exactMatch.name);
+      setProductSearch("");
+    } else {
+      setActiveCategory("All products");
+      setProductSearch(searchTerm);
+    }
+
+    setShortlistOnly(false);
+    setCompareNotice("");
+    document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const exactMatch = categories.find((category) =>
-      category.name.toLowerCase() === query.trim().toLowerCase()
-    );
-    setActiveCategory(exactMatch?.name ?? null);
-    setProductSearch("");
-    setShortlistOnly(false);
-    document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
+    runGlobalSearch(query);
   }
 
   function handleFinderSubmit(event: FormEvent<HTMLFormElement>) {
@@ -2492,18 +2534,24 @@ export default function Home() {
   }
 
   const visibleProducts = useMemo(() => {
-    const term = productSearch.trim().toLowerCase();
+    const term = productSearch.trim();
+    const matchingIds = term
+      ? new Set(searchProductList(demoProducts, term).map((product) => product.id))
+      : null;
     const filtered = demoProducts.filter((product) => {
-      const matchesCategory = product.category === activeCategory;
-      const matchesTerm = !term || (
-        product.name + " " + product.brand + " " + product.category + " " +
-        (productColours[product.category] ?? []).map((colour) => colour.name).join(" ")
-      ).toLowerCase().includes(term);
+      const matchesCategory = activeCategory === "All products" || product.category === activeCategory;
+      const matchesTerm = !matchingIds || matchingIds.has(product.id);
       const matchesShortlist = !shortlistOnly || shortlist.includes(product.id);
       return matchesCategory && matchesTerm && matchesShortlist;
     });
+
     if (productSort === "price-low") filtered.sort((a, b) => a.price - b.price);
-    if (productSort === "price-high") filtered.sort((a, b) => b.price - a.price);
+    else if (productSort === "price-high") filtered.sort((a, b) => b.price - a.price);
+    else if (term && activeCategory === "All products") {
+      const rankedIds = searchProductList(demoProducts, term).map((product) => product.id);
+      const rank = new Map(rankedIds.map((id, index) => [id, index]));
+      filtered.sort((a, b) => (rank.get(a.id) ?? 9999) - (rank.get(b.id) ?? 9999));
+    }
     return filtered;
   }, [activeCategory, productSearch, productSort, shortlist, shortlistOnly]);
 
@@ -2601,6 +2649,7 @@ export default function Home() {
           <a href="#categories" onClick={closeMenu}>Categories <ChevronDown size={14} /></a>
           <a href="#finder" onClick={closeMenu}>Smart Finder</a>
           <a href="#categories" onClick={closeMenu}>Browse products</a>
+          <a href="#categories" onClick={() => { setActiveCategory("All products"); setProductSearch(""); setShortlistOnly(true); setCompareOpen(false); closeMenu(); }}>Saved ({shortlist.length})</a>
           <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
           <a href="#finder" onClick={closeMenu}>AI Guide</a>
           <a href="#footer" onClick={closeMenu}>More <ChevronDown size={14} /></a>
@@ -2625,6 +2674,12 @@ export default function Home() {
             />
             <button type="submit">Explore <ArrowRight size={17} /></button>
           </form>
+          <div className="hero-quick-searches" aria-label="Popular searches">
+            <span>Popular:</span>
+            {["T-shirts", "Sneakers", "Earbuds", "Watches"].map((term) => (
+              <button type="button" key={term} onClick={() => runGlobalSearch(term)}>{term}</button>
+            ))}
+          </div>
           <div className="hero-promises">
             <span><CheckCircle2 size={18} /> Compare options</span>
             <span><CheckCircle2 size={18} /> Clearer insights</span>
@@ -2831,11 +2886,15 @@ export default function Home() {
         <div className="section-heading" data-reveal>
           <div>
             <span className="section-kicker">01 — THE CATEGORY DIRECTORY</span>
-            <h2>{activeCategory ? activeCategory + " collection." : "Good finds start here."}</h2>
+            <h2>{activeCategory === "All products"
+            ? "Search results."
+            : activeCategory ? activeCategory + " collection." : "Good finds start here."}</h2>
           </div>
-          <p>{activeCategory
-            ? "Explore this category, choose a colour, shortlist favourites or compare up to three demo items."
-            : "Pick a category to open its own product collection. Every demo product lives inside its category."}</p>
+          <p>{activeCategory === "All products"
+            ? "Explore matches across every category, refine your search, save products or compare your favourites."
+            : activeCategory
+              ? "Explore this category, choose a colour, shortlist favourites or compare up to three demo items."
+              : "Pick a category to open its own product collection. Every demo product lives inside its category."}</p>
         </div>
 
         {!activeCategory ? (
@@ -2882,7 +2941,7 @@ export default function Home() {
               <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setQuery(""); setProductSearch(""); setShortlistOnly(false); setCompareOpen(false); setCompareNotice(""); }}>
                 <ArrowRight size={15} /> All categories
               </button>
-              <span className="catalogue-count">{visibleProducts.length} of {demoProducts.filter((product) => product.category === activeCategory).length} items shown</span>
+              <span className="catalogue-count">{visibleProducts.length} of {demoProducts.filter((product) => activeCategory === "All products" || product.category === activeCategory).length} items shown</span>
             </div>
 
             <div className="catalogue-toolbar">
@@ -2891,7 +2950,7 @@ export default function Home() {
                 <input
                   aria-label={"Search " + activeCategory + " products"}
                   data-shopintel-search
-                  placeholder={"Search in " + activeCategory + "..."}
+                  placeholder={activeCategory === "All products" ? "Search across all categories..." : "Search in " + activeCategory + "..."}
                   value={productSearch}
                   onChange={(event) => setProductSearch(event.target.value)}
                 />
@@ -2916,7 +2975,7 @@ export default function Home() {
             {compareNotice && <p className="compare-notice" role="status">{compareNotice}</p>}
 
             <div className="products-meta">
-              <span>{activeCategory} · {demoProducts.filter((product) => product.category === activeCategory).length} demo products</span>
+              <span>{activeCategory === "All products" ? "All categories" : activeCategory} · {demoProducts.filter((product) => activeCategory === "All products" || product.category === activeCategory).length} demo products</span>
               <span>Fictional sample prices · No retailer offers</span>
             </div>
 
@@ -2924,12 +2983,17 @@ export default function Home() {
               {visibleProducts.map((product, index) => {
                 const colours = productColours[product.category] ?? [];
                 const chosenColour = colours.find((colour) => colour.name === selectedColours[product.id]) ?? colours[0];
+                const categoryImage = categories.find((category) => category.name === product.category)?.image;
                 return (
                   <article className="product-card" key={product.id} data-shopintel-product-id={product.id} data-shopintel-product-category={product.category} style={{ "--card-delay": (index % 4) * 45 + "ms" } as CSSProperties & { "--card-delay": string }}>
                     <button type="button" className="product-art-button" onClick={() => setSelectedProduct(product.id)} aria-label={"View " + product.name + " details"}>
-                      <span className="product-art" style={{ "--product-tint": chosenColour?.hex ?? "#635BFF" } as CSSProperties}>
+                      <span className="product-art" style={{
+                        "--product-tint": chosenColour?.hex ?? "#635BFF",
+                        "--product-image": categoryImage ? `url("${categoryImage}")` : "none",
+                      } as CSSProperties & { "--product-tint": string; "--product-image": string }}>
                         <span className="product-art-code">{product.category === "Home & Living" ? "H/L" : product.category.slice(0, 2).toUpperCase()}</span>
-                        <span className="demo-tag">DEMO ITEM</span>
+                        <span className="demo-tag">SAMPLE LISTING</span>
+                        <span className="product-image-note">CATEGORY IMAGE</span>
                         <span className="product-orbit" />
                         <span className="product-art-open">View details <ArrowUpRight size={13} /></span>
                       </span>
@@ -2981,7 +3045,7 @@ export default function Home() {
                   : "No demo products match this search. Try another name or colour."}
               </div>
             )}
-            <p className="products-disclaimer">DEMO DATA ONLY · Fictional names, brands and sample prices · Colour choices are illustrative · No real stock, retailer links or availability</p>
+            <p className="products-disclaimer">DEMO DATA ONLY · Fictional names, brands and sample prices · Category images are editorial inspiration, not exact product photos · No real stock, retailer links or availability</p>
           </div>
         )}
 
@@ -2996,7 +3060,7 @@ export default function Home() {
             ) : (
               <div className="compare-table-wrap">
                 <table className="compare-table">
-                  <thead><tr><th>Product</th><th>Category</th><th>Sample price</th><th>Selected colour</th><th /></tr></thead>
+                  <thead><tr><th>Product</th><th>Category</th><th>Sample price</th><th>Best for</th><th>Key features</th><th>Selected colour</th><th /></tr></thead>
                   <tbody>
                     {compareProducts.map((product) => {
                       const colours = productColours[product.category] ?? [];
@@ -3006,6 +3070,8 @@ export default function Home() {
                           <td><strong>{product.name}</strong><small>{product.brand}</small></td>
                           <td>{product.category}</td>
                           <td>₹{product.price.toLocaleString("en-IN")}</td>
+                          <td>{product.useCases.slice(0, 2).join(" · ")}</td>
+                          <td>{product.features.slice(0, 2).join(" · ")}</td>
                           <td><span className="compare-colour-dot" style={{ backgroundColor: chosenColour?.hex ?? "#ddd" }} />{chosenColour?.name ?? "Sample"}</td>
                           <td><button type="button" className="compare-remove" onClick={() => toggleCompare(product.id)}>Remove</button></td>
                         </tr>
