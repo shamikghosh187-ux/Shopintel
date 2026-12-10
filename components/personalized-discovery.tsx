@@ -382,10 +382,19 @@ export default function PersonalizedDiscovery({
             <div className={styles.productGrid}>
               {recommendations.map((product) => (
                 <article className={styles.productCard} key={product.id}>
-                  <span className={styles.productCategory}>{product.category}</span>
-                  <small>{product.brand}</small>
-                  <h3>{product.name}</h3>
-                  <p>{product.description}</p>
+                  <div className={styles.productArtwork} data-category={product.category}>
+                    <span className={styles.artIndex}>SHOPINTEL / DISCOVERY</span>
+                    <strong>{product.category === "Home & Living" ? "H/L" : product.category.slice(0, 2).toUpperCase()}</strong>
+                    <span className={styles.artCategory}>{product.category}</span>
+                  </div>
+                  <div className={styles.productContent}>
+                    <div className={styles.productMeta}><span>{product.brand}</span><span>{product.category}</span></div>
+                    <h3>{product.name}</h3>
+                    <p>{product.description}</p>
+                    <div className={styles.productTags}>
+                      {(product.features ?? []).slice(0, 2).map((feature) => <span key={feature}>{feature}</span>)}
+                    </div>
+                  </div>
                   <div className={styles.cardFooter}>
                     <strong>₹{product.price.toLocaleString("en-IN")}</strong>
                     <div>
