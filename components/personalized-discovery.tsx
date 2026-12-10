@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, BrainCircuit, Heart, PauseCircle, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
+import { ArrowUpRight, Heart, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { searchProductList, type SearchableProduct } from "@/lib/catalog-search";
 import styles from "./personalized-discovery.module.css";
 
@@ -37,7 +37,7 @@ const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const MAX_EVENTS = 250;
 const MEMORY_EVENT_NAME = "shopintel:memory-updated";
 
-const emptyMemory: MemorySnapshot = { enabled: false, events: [] };
+const emptyMemory: MemorySnapshot = { enabled: true, events: [] };
 
 function readMemory(): MemorySnapshot {
   if (typeof window === "undefined") return emptyMemory;
@@ -58,7 +58,8 @@ function readMemory(): MemorySnapshot {
         ).slice(-MAX_EVENTS)
       : [];
 
-    return { enabled: parsed.enabled === true, events };
+    // Shopping Memory is a core, always-on feature; migrate older opt-in records without losing history.
+    return { enabled: true, events };
   } catch {
     return emptyMemory;
   }
@@ -67,10 +68,10 @@ function readMemory(): MemorySnapshot {
 function writeMemory(next: MemorySnapshot) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...next, enabled: true }));
     window.dispatchEvent(new Event(MEMORY_EVENT_NAME));
   } catch {
-    // Personalisation stays optional if browser storage is unavailable or full.
+    // Shopping Memory stays active in this browser session if persistent storage is unavailable.
   }
 }
 
@@ -324,18 +325,8 @@ export default function PersonalizedDiscovery({
     [products, memory.events],
   );
 
-  const enableMemory = () => {
-    writeMemory({ enabled: true, events: memory.events });
-    setMemory(readMemory());
-  };
-
-  const pauseMemory = () => {
-    writeMemory({ ...memory, enabled: false });
-    setMemory(readMemory());
-  };
-
   const clearMemory = () => {
-    writeMemory({ enabled: memory.enabled, events: [] });
+    writeMemory({ enabled: true, events: [] });
     setMemory(readMemory());
   };
 
@@ -346,9 +337,9 @@ export default function PersonalizedDiscovery({
           <div className={styles.headingCopy}>
             <span className={styles.kicker}>YOUR SHOPPING MEMORY</span>
             <h2 id="personalized-discovery-title">A feed that learns <em>your taste.</em></h2>
-            <p>ShopIntel can use your on-site shopping activity to make future product discovery more relevant.</p>
+            <p>Shopping Memory is always on. It learns from product views, searches, saves and comparisons on this website to make discovery more relevant.</p>
           </div>
-          {hydrated && memory.enabled && (
+          {hydrated && (
             <div className={styles.status} aria-live="polite">
               <span />
               Memory on · This browser
@@ -358,24 +349,11 @@ export default function PersonalizedDiscovery({
 
         {!hydrated ? (
           <div className={styles.emptyState}>Loading your shopping memory…</div>
-        ) : !memory.enabled ? (
-          <div className={styles.consentPanel}>
-            <div className={styles.consentIcon}><BrainCircuit size={24} /></div>
-            <div className={styles.consentCopy}>
-              <strong>Build a more relevant shopping feed</strong>
-              <p>With your permission, ShopIntel remembers product interests from searches, product views, viewing time, saves and comparisons on this website.</p>
-              <small>Stored on this browser for up to 90 days. No camera, eye tracking, microphone or off-site browsing tracking.</small>
-            </div>
-            <button type="button" className={styles.enableButton} onClick={enableMemory}>
-              Turn on shopping memory <ArrowUpRight size={15} />
-            </button>
-          </div>
         ) : recommendations.length > 0 ? (
           <>
             <div className={styles.feedToolbar}>
               <span><Sparkles size={15} /> Recommended from your recent activity</span>
               <div>
-                <button type="button" onClick={pauseMemory}><PauseCircle size={14} /> Pause</button>
                 <button type="button" onClick={clearMemory}><Trash2 size={14} /> Clear memory</button>
               </div>
             </div>
@@ -435,7 +413,6 @@ export default function PersonalizedDiscovery({
               <strong>Your personalised feed is getting started.</strong>
               <p>Explore products, open details, search, save or compare a few items. ShopIntel will use those signals to find related products here.</p>
             </div>
-            <button type="button" onClick={pauseMemory}>Pause memory</button>
             <button type="button" className={styles.clearButton} onClick={clearMemory}>Clear memory</button>
           </div>
         )}
