@@ -398,7 +398,10 @@ export default function PersonalizedDiscovery({
                       key={product.id}
                       data-shopintel-product-id={product.id}
                       data-shopintel-product-category={product.category}
-                      onClick={() => onOpenProduct(product.id)}
+                      onClick={() => {
+                        recordMemoryEvent({ type: "product_view", productId: product.id, category: product.category });
+                        onOpenProduct(product.id);
+                      }}
                     >
                       <span
                         className={styles.recentImage}
@@ -434,7 +437,7 @@ export default function PersonalizedDiscovery({
                     </div>
                   </div>
                   <div className={styles.cardFooter}>
-                    <strong>₹{product.price.toLocaleString("en-IN")}</strong>
+                    <div className={styles.priceWrap}><strong>₹{product.price.toLocaleString("en-IN")}</strong><small>Sample price</small></div>
                     <div>
                       <button
                         type="button"
