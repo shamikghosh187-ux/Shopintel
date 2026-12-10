@@ -977,7 +977,7 @@ main { width: 100%; min-width: 0; overflow: clip; }
 }
 .demo-tag{border-color:#ffffffa8;color:#353535;background:#fffffff0}
 .product-image-note{
-  position:absolute;z-index:2;right:11px;bottom:10px;padding:5px 7px;
+  position:absolute;z-index:2;left:11px;right:auto;bottom:10px;padding:5px 7px;
   border:1px solid #ffffff5c;border-radius:5px;color:#fff;background:#09090963;
   font-size:7px;font-weight:800;letter-spacing:.09em;backdrop-filter:blur(8px);
 }
