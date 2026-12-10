@@ -2827,13 +2827,6 @@ export default function Home() {
           )}
       </section>
 
-      <PersonalizedDiscovery
-        products={demoProducts}
-        shortlist={shortlist}
-        onOpenProduct={setSelectedProduct}
-        onToggleShortlist={toggleShortlist}
-      />
-
       <section className="categories-section" id="categories">
         <div className="section-heading" data-reveal>
           <div>
