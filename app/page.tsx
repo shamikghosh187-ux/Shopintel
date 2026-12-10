@@ -2662,7 +2662,7 @@ export default function Home() {
           <a href="#categories" onClick={closeMenu}>Browse products</a>
           <a href="#categories" onClick={() => { setActiveCategory("All products"); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(true); setCompareOpen(false); closeMenu(); }}>Saved ({shortlist.length})</a>
           <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
-          <a href="#finder" onClick={closeMenu}>AI Guide</a>
+          <a href="#finder" onClick={closeMenu}>Shopping guide</a>
           <a href="#footer" onClick={closeMenu}>More <ChevronDown size={14} /></a>
         </nav>
 
