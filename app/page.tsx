@@ -5,9 +5,17 @@ import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from
 import {
   ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown, ChevronLeft, ChevronRight,
   CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart, Sparkles, SlidersHorizontal,
+  FolderHeart, FolderPlus, BookmarkPlus,
 } from "lucide-react";
 import { searchProductList } from "@/lib/catalog-search";
 import PersonalizedDiscovery from "@/components/personalized-discovery";
+
+type SavedCollection = {
+  id: string;
+  name: string;
+  productIds: string[];
+  createdAt: number;
+};
 
 const categories = [
   {
@@ -2405,6 +2413,12 @@ export default function Home() {
   const [catalogueBrand, setCatalogueBrand] = useState("all");
   const [shortlist, setShortlist] = useState<string[]>([]);
   const [shortlistHydrated, setShortlistHydrated] = useState(false);
+  const [collections, setCollections] = useState<SavedCollection[]>([]);
+  const [collectionsHydrated, setCollectionsHydrated] = useState(false);
+  const [newCollectionName, setNewCollectionName] = useState("");
+  const [collectionNotice, setCollectionNotice] = useState("");
+  const [collectionModalProductId, setCollectionModalProductId] = useState<string | null>(null);
+  const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null);
   const [shortlistOnly, setShortlistOnly] = useState(false);
   const [selectedColours, setSelectedColours] = useState<Record<string, string>>({});
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
@@ -2435,6 +2449,40 @@ export default function Home() {
       // Keep the in-memory shortlist available when storage is full or restricted.
     }
   }, [shortlist, shortlistHydrated]);
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("shopintel:collections:v1") ?? "[]") as unknown;
+      if (Array.isArray(stored)) {
+        setCollections(stored
+          .filter((item): item is SavedCollection =>
+            Boolean(item && typeof item === "object" &&
+              typeof item.id === "string" && typeof item.name === "string" &&
+              Array.isArray(item.productIds) && typeof item.createdAt === "number")
+          )
+          .map((item) => ({
+            ...item,
+            productIds: item.productIds.filter((id): id is string =>
+              typeof id === "string" && demoProducts.some((product) => product.id === id)
+            ),
+          }))
+        );
+      }
+    } catch {
+      // Collections remain available in memory if browser storage cannot be read.
+    } finally {
+      setCollectionsHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!collectionsHydrated) return;
+    try {
+      window.localStorage.setItem("shopintel:collections:v1", JSON.stringify(collections));
+    } catch {
+      // Keep the current collections in memory when browser storage is unavailable.
+    }
+  }, [collections, collectionsHydrated]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -2528,6 +2576,51 @@ export default function Home() {
     );
   }
 
+  function openCollection(collectionId: string) {
+    setActiveCategory("My collections");
+    setActiveCollectionId(collectionId);
+    setProductSearch("");
+    setCatalogueBudget("any");
+    setCatalogueBrand("all");
+    setShortlistOnly(false);
+    setCompareOpen(false);
+    setCompareNotice("");
+    document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function toggleProductInCollection(collectionId: string, productId: string) {
+    setCollections((current) => current.map((collection) => {
+      if (collection.id !== collectionId) return collection;
+      const containsProduct = collection.productIds.includes(productId);
+      return {
+        ...collection,
+        productIds: containsProduct
+          ? collection.productIds.filter((id) => id !== productId)
+          : [...collection.productIds, productId],
+      };
+    }));
+  }
+
+  function handleCreateCollection(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = newCollectionName.trim();
+    if (!name) return;
+    if (collections.some((collection) => collection.name.toLowerCase() === name.toLowerCase())) {
+      setCollectionNotice("A collection with that name already exists.");
+      return;
+    }
+    const productId = collectionModalProductId;
+    const id = typeof window !== "undefined" && "crypto" in window && "randomUUID" in window.crypto
+      ? window.crypto.randomUUID()
+      : `collection-${Date.now()}`;
+    setCollections((current) => [
+      ...current,
+      { id, name, productIds: productId ? [productId] : [], createdAt: Date.now() },
+    ]);
+    setNewCollectionName("");
+    setCollectionNotice(productId ? "Collection created and product added." : "Collection created.");
+  }
+
   function toggleCompare(productId: string) {
     if (compareSelection.includes(productId)) {
       setCompareSelection((current) => current.filter((id) => id !== productId));
@@ -2542,13 +2635,17 @@ export default function Home() {
     setCompareNotice("");
   }
 
+  const activeCollection = collections.find((collection) => collection.id === activeCollectionId) ?? null;
+
   const visibleProducts = useMemo(() => {
     const term = productSearch.trim();
     const matchingIds = term
       ? new Set(searchProductList(demoProducts, term).map((product) => product.id))
       : null;
     const filtered = demoProducts.filter((product) => {
-      const matchesCategory = activeCategory === "All products" || product.category === activeCategory;
+      const matchesCategory = activeCollectionId
+        ? Boolean(activeCollection?.productIds.includes(product.id))
+        : activeCategory === "All products" || product.category === activeCategory;
       const matchesTerm = !matchingIds || matchingIds.has(product.id);
       const matchesBudget = catalogueBudget === "any" || product.price <= Number(catalogueBudget);
       const matchesBrand = catalogueBrand === "all" || product.brand === catalogueBrand;
@@ -2558,13 +2655,13 @@ export default function Home() {
 
     if (productSort === "price-low") filtered.sort((a, b) => a.price - b.price);
     else if (productSort === "price-high") filtered.sort((a, b) => b.price - a.price);
-    else if (term && activeCategory === "All products") {
+    else if (term && (activeCategory === "All products" || activeCategory === "My collections")) {
       const rankedIds = searchProductList(demoProducts, term).map((product) => product.id);
       const rank = new Map(rankedIds.map((id, index) => [id, index]));
       filtered.sort((a, b) => (rank.get(a.id) ?? 9999) - (rank.get(b.id) ?? 9999));
     }
     return filtered;
-  }, [activeCategory, productSearch, productSort, catalogueBudget, catalogueBrand, shortlist, shortlistOnly]);
+  }, [activeCategory, activeCollectionId, activeCollection, productSearch, productSort, catalogueBudget, catalogueBrand, shortlist, shortlistOnly]);
 
 
   const finderMatches = useMemo(() => {
@@ -2639,7 +2736,9 @@ export default function Home() {
   const selectedProductData = demoProducts.find((product) => product.id === selectedProduct);
   const compareProducts = demoProducts.filter((product) => compareSelection.includes(product.id));
   const catalogueBrands = [...new Set(demoProducts
-    .filter((product) => activeCategory === "All products" || product.category === activeCategory)
+    .filter((product) => activeCollectionId
+      ? Boolean(activeCollection?.productIds.includes(product.id))
+      : activeCategory === "All products" || product.category === activeCategory)
     .map((product) => product.brand))].sort();
   const closeMenu = () => setMenuOpen(false);
 
@@ -2663,7 +2762,8 @@ export default function Home() {
           <a href="#categories" onClick={closeMenu}>Categories <ChevronDown size={14} /></a>
           <a href="#finder" onClick={closeMenu}>Smart Finder</a>
           <a href="#categories" onClick={closeMenu}>Browse products</a>
-          <a href="#categories" onClick={() => { setActiveCategory("All products"); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(true); setCompareOpen(false); closeMenu(); }}>Saved ({shortlist.length})</a>
+          <a href="#collections" onClick={closeMenu}>Collections ({collections.length})</a>
+          <a href="#categories" onClick={() => { setActiveCategory("All products"); setActiveCollectionId(null); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(true); setCompareOpen(false); closeMenu(); }}>Saved ({shortlist.length})</a>
           <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
           <a href="#finder" onClick={closeMenu}>Shopping guide</a>
           <a href="#footer" onClick={closeMenu}>More <ChevronDown size={14} /></a>
@@ -2734,6 +2834,53 @@ export default function Home() {
         onOpenProduct={setSelectedProduct}
         onToggleShortlist={toggleShortlist}
       />
+
+      <section className="collections-section" id="collections">
+        <div className="collections-heading">
+          <div>
+            <span className="section-kicker">YOUR PERSONAL SHOPPING SPACE</span>
+            <h2>Keep good finds <em>in their place.</em></h2>
+            <p>Create named collections to organise ideas, plans and products. They stay saved in this browser.</p>
+          </div>
+          <span className="collections-count"><FolderHeart size={15} /> {collections.length} collection{collections.length === 1 ? "" : "s"}</span>
+        </div>
+        <form className="collection-create-form" onSubmit={handleCreateCollection}>
+          <label htmlFor="new-collection-name">Create a collection</label>
+          <div>
+            <input
+              id="new-collection-name"
+              value={newCollectionName}
+              onChange={(event) => { setNewCollectionName(event.target.value); setCollectionNotice(""); }}
+              maxLength={36}
+              placeholder="E.g. College essentials"
+              aria-label="New collection name"
+            />
+            <button type="submit" disabled={!newCollectionName.trim()}><FolderPlus size={15} /> Create collection</button>
+          </div>
+          {collectionNotice && !collectionModalProductId && <p role="status">{collectionNotice}</p>}
+        </form>
+        {collectionsHydrated && collections.length > 0 ? (
+          <div className="collections-grid">
+            {collections.map((collection) => {
+              const collectionProducts = demoProducts.filter((product) => collection.productIds.includes(product.id));
+              return (
+                <article className="collection-card" key={collection.id}>
+                  <div className="collection-card-top"><span><FolderHeart size={17} /></span><small>{collectionProducts.length} saved item{collectionProducts.length === 1 ? "" : "s"}</small></div>
+                  <h3>{collection.name}</h3>
+                  <p>{collectionProducts.length
+                    ? collectionProducts.slice(0, 2).map((product) => product.name).join(" · ")
+                    : "Your collection is ready for its first find."}</p>
+                  <button type="button" onClick={() => openCollection(collection.id)}>Open collection <ArrowUpRight size={15} /></button>
+                </article>
+              );
+            })}
+          </div>
+        ) : collectionsHydrated ? (
+          <div className="collections-empty"><FolderHeart size={20} /><div><strong>Your collections will appear here.</strong><p>Start with a list like “College essentials”, “Style ideas” or “Gift ideas”.</p></div></div>
+        ) : (
+          <div className="collections-empty">Loading your collections…</div>
+        )}
+      </section>
 
       <section className="finder-section" id="finder">
         <div className="finder-intro" data-reveal>
@@ -2902,13 +3049,17 @@ export default function Home() {
             <span className="section-kicker">01 — THE CATEGORY DIRECTORY</span>
             <h2>{activeCategory === "All products"
             ? "Search results."
-            : activeCategory ? activeCategory + " collection." : "Good finds start here."}</h2>
+            : activeCategory === "My collections"
+              ? (activeCollection?.name ?? "My collection") + "."
+              : activeCategory ? activeCategory + " collection." : "Good finds start here."}</h2>
           </div>
           <p>{activeCategory === "All products"
             ? "Explore matches across every category, refine your search, save products or compare your favourites."
-            : activeCategory
-              ? "Explore this category, choose a colour, shortlist favourites or compare up to three demo items."
-              : "Pick a category to open its own product collection. Every demo product lives inside its category."}</p>
+            : activeCategory === "My collections"
+              ? "Your own saved list. Add or remove products from a collection using each product's list button."
+              : activeCategory
+                ? "Explore this category, choose a colour, shortlist favourites or compare up to three demo items."
+                : "Pick a category to open its own product collection. Every demo product lives inside its category."}</p>
         </div>
 
         {!activeCategory ? (
@@ -2952,10 +3103,10 @@ export default function Home() {
         ) : (
           <div className="category-catalogue" id="products" data-category={activeCategory.toLowerCase().replace(/[^a-z]+/g, "-")} aria-live="polite">
             <div className="catalogue-topline">
-              <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setQuery(""); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(false); setCompareOpen(false); setCompareNotice(""); }}>
-                <ArrowRight size={15} /> All categories
+              <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setActiveCollectionId(null); setQuery(""); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(false); setCompareOpen(false); setCompareNotice(""); }}>
+                <ArrowRight size={15} /> {activeCollectionId ? "All collections" : "All categories"}
               </button>
-              <span className="catalogue-count">{visibleProducts.length} of {demoProducts.filter((product) => activeCategory === "All products" || product.category === activeCategory).length} items shown</span>
+              <span className="catalogue-count">{visibleProducts.length} of {activeCollectionId ? (activeCollection?.productIds.length ?? 0) : demoProducts.filter((product) => activeCategory === "All products" || product.category === activeCategory).length} items shown</span>
             </div>
 
             <div className="catalogue-toolbar">
@@ -3003,7 +3154,7 @@ export default function Home() {
             {compareNotice && <p className="compare-notice" role="status">{compareNotice}</p>}
 
             <div className="products-meta">
-              <span>{activeCategory === "All products" ? "All categories" : activeCategory} · {demoProducts.filter((product) => activeCategory === "All products" || product.category === activeCategory).length} demo products</span>
+              <span>{activeCollectionId ? activeCollection?.name ?? "Collection" : activeCategory === "All products" ? "All categories" : activeCategory} · {activeCollectionId ? (activeCollection?.productIds.length ?? 0) : demoProducts.filter((product) => activeCategory === "All products" || product.category === activeCategory).length} demo products</span>
               <span>Fictional sample prices · No retailer offers</span>
             </div>
 
@@ -3059,6 +3210,9 @@ export default function Home() {
                         </button>
                         <button type="button" className={compareSelection.includes(product.id) ? "compare-product-button selected" : "compare-product-button"} onClick={() => toggleCompare(product.id)}>
                           {compareSelection.includes(product.id) ? "✓ Comparing" : "⇄ Compare"}
+                        </button>
+                        <button type="button" className="collection-product-button" onClick={() => { setCollectionModalProductId(product.id); setCollectionNotice(""); }}>
+                          <BookmarkPlus size={13} /> Add to list
                         </button>
                       </div>
                     </div>
@@ -3131,7 +3285,48 @@ export default function Home() {
             <div className="product-modal-actions">
               <button type="button" className="shortlist-button" onClick={() => toggleShortlist(selectedProductData.id)}>{shortlist.includes(selectedProductData.id) ? "♥ Shortlisted" : "+ Add to shortlist"}</button>
               <button type="button" className="compare-product-button" onClick={() => toggleCompare(selectedProductData.id)}>{compareSelection.includes(selectedProductData.id) ? "✓ Comparing" : "⇄ Add to compare"}</button>
+              <button type="button" className="collection-product-button" onClick={() => { setCollectionModalProductId(selectedProductData.id); setCollectionNotice(""); }}><BookmarkPlus size={13} /> Add to list</button>
             </div>
+          </section>
+        </div>
+      )}
+
+      {collectionModalProductId && (
+        <div className="collection-modal-backdrop" onClick={() => setCollectionModalProductId(null)}>
+          <section className="collection-modal" role="dialog" aria-modal="true" aria-labelledby="collection-modal-title" onClick={(event) => event.stopPropagation()}>
+            <button type="button" className="collection-modal-close" onClick={() => setCollectionModalProductId(null)} aria-label="Close collection picker"><X size={18} /></button>
+            <span className="section-kicker">ORGANISE YOUR FINDS</span>
+            <h3 id="collection-modal-title">Add to a collection</h3>
+            <p>{demoProducts.find((product) => product.id === collectionModalProductId)?.name}</p>
+            {collections.length > 0 ? (
+              <div className="collection-choice-list">
+                {collections.map((collection) => {
+                  const selected = collection.productIds.includes(collectionModalProductId);
+                  return (
+                    <label key={collection.id}>
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={() => toggleProductInCollection(collection.id, collectionModalProductId)}
+                      />
+                      <span><strong>{collection.name}</strong><small>{collection.productIds.length} item{collection.productIds.length === 1 ? "" : "s"}</small></span>
+                      <span className={selected ? "collection-choice-state selected" : "collection-choice-state"}>{selected ? "Added" : "Add"}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="collection-choice-empty">You haven't created a collection yet. Create one below and this product will be added to it.</div>
+            )}
+            <form className="collection-modal-create" onSubmit={handleCreateCollection}>
+              <label htmlFor="modal-collection-name">Create a new collection</label>
+              <div>
+                <input id="modal-collection-name" value={newCollectionName} onChange={(event) => { setNewCollectionName(event.target.value); setCollectionNotice(""); }} maxLength={36} placeholder="E.g. Weekend ideas" />
+                <button type="submit" disabled={!newCollectionName.trim()}><FolderPlus size={14} /> Create</button>
+              </div>
+              {collectionNotice && <p role="status">{collectionNotice}</p>}
+            </form>
+            <button type="button" className="collection-modal-done" onClick={() => setCollectionModalProductId(null)}>Done</button>
           </section>
         </div>
       )}
