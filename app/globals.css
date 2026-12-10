@@ -995,3 +995,14 @@ main { width: 100%; min-width: 0; overflow: clip; }
   .hero-quick-searches button{min-height:30px}
   .product-art{height:154px}
 }
+
+.catalogue-toolbar{
+  grid-template-columns:minmax(220px,1.35fr) repeat(3,minmax(125px,.65fr)) auto auto;
+}
+@media(max-width:1120px){
+  .catalogue-toolbar{grid-template-columns:minmax(180px,1fr) minmax(125px,.7fr)}
+}
+@media(max-width:760px){
+  .catalogue-toolbar{grid-template-columns:1fr 1fr}
+  .catalogue-toolbar .product-search{grid-column:1/-1}
+}
