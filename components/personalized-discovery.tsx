@@ -334,6 +334,24 @@ export default function PersonalizedDiscovery({
     [products, memory.events],
   );
 
+  const recentlyViewed = useMemo(() => {
+    const orderedEvents = [...memory.events]
+      .filter((event) => event.productId && (event.type === "product_view" || event.type === "product_dwell"))
+      .sort((a, b) => b.occurredAt - a.occurredAt);
+    const seen = new Set<string>();
+    const recentIds: string[] = [];
+    for (const event of orderedEvents) {
+      const id = event.productId;
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      recentIds.push(id);
+      if (recentIds.length === 4) break;
+    }
+    return recentIds
+      .map((id) => products.find((product) => product.id === id))
+      .filter((product): product is Product => Boolean(product));
+  }, [products, memory.events]);
+
   const clearMemory = () => {
     writeMemory({ enabled: true, events: [] });
     setMemory(readMemory());
@@ -366,6 +384,33 @@ export default function PersonalizedDiscovery({
                 <button type="button" onClick={clearMemory}><Trash2 size={14} /> Clear memory</button>
               </div>
             </div>
+            {recentlyViewed.length > 0 && (
+              <div className={styles.recentSection}>
+                <div className={styles.recentHeading}>
+                  <div><strong>Pick up where you left off</strong><span>Your recently explored products</span></div>
+                  <span>{recentlyViewed.length} recent</span>
+                </div>
+                <div className={styles.recentGrid}>
+                  {recentlyViewed.map((product) => (
+                    <button
+                      type="button"
+                      className={styles.recentCard}
+                      key={product.id}
+                      data-shopintel-product-id={product.id}
+                      data-shopintel-product-category={product.category}
+                      onClick={() => onOpenProduct(product.id)}
+                    >
+                      <span
+                        className={styles.recentImage}
+                        style={{ backgroundImage: `linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.18)),url("${categoryImages[product.category ?? ""] ?? categoryImages.Fashion}")` }}
+                      />
+                      <span className={styles.recentCopy}><strong>{product.name}</strong><small>{product.category ?? "Other"} · Demo listing</small></span>
+                      <ArrowUpRight size={15} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className={styles.productGrid}>
               {recommendations.map((product) => (
                 <article className={styles.productCard} key={product.id}>
