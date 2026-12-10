@@ -2523,6 +2523,7 @@ export default function Home() {
 
   function openCategory(categoryName: string) {
     setActiveCategory(categoryName);
+    setActiveCollectionId(null);
     setProductSearch("");
     setCatalogueBudget("any");
     setCatalogueBrand("all");
@@ -2532,6 +2533,7 @@ export default function Home() {
 
   function runGlobalSearch(value: string) {
     const searchTerm = value.trim();
+    setActiveCollectionId(null);
     setQuery(searchTerm);
     const budgetMatch = searchTerm.match(/\b(?:under|below|less than|up to|upto|max(?:imum)?)\s*(?:₹|rs\.?)?\s*([\d,]+)/i);
     const budgetValue = budgetMatch ? Number(budgetMatch[1].replace(/,/g, "")) : null;
