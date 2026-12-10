@@ -106,3 +106,7 @@
   .recentCard{grid-template-columns:58px minmax(0,1fr) 15px}
   .recentImage{width:58px;height:52px}
 }
+
+.priceWrap{min-width:0;display:flex;flex-direction:column;gap:3px}
+.priceWrap>strong{color:#090909;font:800 17px Manrope,Inter,sans-serif;letter-spacing:-.04em}
+.priceWrap>small{color:#999;font-size:7px}
