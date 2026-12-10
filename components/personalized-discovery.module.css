@@ -57,3 +57,25 @@
 .learningState .clearButton{color:#8b3e3e}
 @media(max-width:900px){.productGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.consentPanel{align-items:flex-start;flex-wrap:wrap}.enableButton{margin-left:64px}}
 @media(max-width:620px){.section{padding-top:48px;padding-bottom:48px}.heading{display:block}.status{margin-top:14px}.consentPanel{gap:12px}.consentIcon{width:40px;height:40px}.consentCopy{flex-basis:calc(100% - 55px)}.enableButton{width:100%;margin-left:0}.feedToolbar{align-items:flex-start;flex-direction:column}.productGrid{grid-template-columns:1fr}.productArtwork{height:132px}.productCard>.productContent>p{min-height:0}.learningState{align-items:flex-start;flex-wrap:wrap}.learningState>div:nth-child(2){flex-basis:calc(100% - 60px)}.learningState>button{margin-left:0}}
+
+/* Image-led cards keep discovery visually consistent with the main catalogue. */
+.productArtwork{
+  min-height:174px;background-size:cover;background-position:center;
+  border-bottom:1px solid #ececec;
+}
+.productArtwork::before,.productArtwork::after{border-color:#ffffff45}
+.productArtwork>strong{
+  padding:10px 14px;border:1px solid #ffffffb8;border-radius:12px;
+  color:#242424;background:#ffffffd9;box-shadow:0 8px 26px #00000020;
+  font-size:30px;backdrop-filter:blur(10px);
+}
+.artIndex{
+  padding:6px 8px;border:1px solid #ffffff55;border-radius:6px;
+  color:#fff;background:#17171755;backdrop-filter:blur(8px);
+}
+.artCategory{
+  padding:6px 8px;border:1px solid #ffffff55;border-radius:6px;
+  color:#fff;background:#17171765;backdrop-filter:blur(8px);
+}
+.privacyNote{align-items:flex-start;line-height:1.6}
+@media(max-width:620px){.productArtwork{min-height:150px}}
