@@ -3339,7 +3339,7 @@ export default function Home() {
                 })}
               </div>
             ) : (
-              <div className="collection-choice-empty">You haven't created a collection yet. Create one below and this product will be added to it.</div>
+              <div className="collection-choice-empty">You haven&apos;t created a collection yet. Create one below and this product will be added to it.</div>
             )}
             <form className="collection-modal-create" onSubmit={handleCreateCollection}>
               <label htmlFor="modal-collection-name">Create a new collection</label>
