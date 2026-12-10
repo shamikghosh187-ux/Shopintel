@@ -404,7 +404,7 @@ export default function PersonalizedDiscovery({
                 </article>
               ))}
             </div>
-            <p className={styles.privacyNote}><ShieldCheck size={13} /> Your memory stays in this browser. You can pause or erase it anytime.</p>
+            <p className={styles.privacyNote}><ShieldCheck size={13} /> Your memory stays in this browser. You can erase its saved activity anytime.</p>
           </>
         ) : (
           <div className={styles.learningState}>
