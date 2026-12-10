@@ -2743,6 +2743,15 @@ export default function Home() {
       : activeCategory === "All products" || product.category === activeCategory)
     .map((product) => product.brand))].sort();
   const closeMenu = () => setMenuOpen(false);
+  const showAllCategories = () => {
+    setActiveCategory(null);
+    setActiveCollectionId(null);
+    setProductSearch("");
+    setCatalogueBudget("any");
+    setCatalogueBrand("all");
+    setShortlistOnly(false);
+    closeMenu();
+  };
 
   return (
     <main id="home">
@@ -2761,9 +2770,9 @@ export default function Home() {
 
         <nav className={menuOpen ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
           <a className="nav-active" href="#home" onClick={closeMenu}>Home</a>
-          <a href="#categories" onClick={closeMenu}>Categories <ChevronDown size={14} /></a>
+          <a href="#categories" onClick={showAllCategories}>Categories <ChevronDown size={14} /></a>
           <a href="#finder" onClick={closeMenu}>Smart Finder</a>
-          <a href="#categories" onClick={closeMenu}>Browse products</a>
+          <a href="#categories" onClick={showAllCategories}>Browse products</a>
           <a href="#collections" onClick={closeMenu}>Collections ({collections.length})</a>
           <a href="#categories" onClick={() => { setActiveCategory("All products"); setActiveCollectionId(null); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(true); setCompareOpen(false); closeMenu(); }}>Saved ({shortlist.length})</a>
           <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
@@ -3105,7 +3114,19 @@ export default function Home() {
         ) : (
           <div className="category-catalogue" id="products" data-category={activeCategory.toLowerCase().replace(/[^a-z]+/g, "-")} aria-live="polite">
             <div className="catalogue-topline">
-              <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setActiveCollectionId(null); setQuery(""); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(false); setCompareOpen(false); setCompareNotice(""); }}>
+              <button type="button" className="catalogue-back" onClick={() => {
+                const returnToCollections = Boolean(activeCollectionId);
+                setActiveCategory(null);
+                setActiveCollectionId(null);
+                setQuery("");
+                setProductSearch("");
+                setCatalogueBudget("any");
+                setCatalogueBrand("all");
+                setShortlistOnly(false);
+                setCompareOpen(false);
+                setCompareNotice("");
+                if (returnToCollections) document.getElementById("collections")?.scrollIntoView({ behavior: "smooth" });
+              }}>
                 <ArrowRight size={15} /> {activeCollectionId ? "All collections" : "All categories"}
               </button>
               <span className="catalogue-count">{visibleProducts.length} of {activeCollectionId ? (activeCollection?.productIds.length ?? 0) : demoProducts.filter((product) => activeCategory === "All products" || product.category === activeCategory).length} items shown</span>
@@ -3224,9 +3245,11 @@ export default function Home() {
             </div>
             {visibleProducts.length === 0 && (
               <div className="empty-search">
-                {shortlistOnly
-                  ? "No saved products yet. Save an item from any product card to build your shortlist."
-                  : "No demo products match these filters. Try another search, brand or budget."}
+                {activeCollectionId && !activeCollection?.productIds.length
+                  ? "This collection is empty. Choose a product and use Add to list to start filling it."
+                  : shortlistOnly
+                    ? "No saved products yet. Save an item from any product card to build your shortlist."
+                    : "No demo products match these filters. Try another search, brand or budget."}
               </div>
             )}
             <p className="products-disclaimer">DEMO DATA ONLY · Fictional names, brands and sample prices · Category images are editorial inspiration, not exact product photos · No real stock, retailer links or availability</p>
