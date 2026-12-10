@@ -2401,6 +2401,8 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [productSearch, setProductSearch] = useState("");
   const [productSort, setProductSort] = useState("featured");
+  const [catalogueBudget, setCatalogueBudget] = useState("any");
+  const [catalogueBrand, setCatalogueBrand] = useState("all");
   const [shortlist, setShortlist] = useState<string[]>([]);
   const [shortlistHydrated, setShortlistHydrated] = useState(false);
   const [shortlistOnly, setShortlistOnly] = useState(false);
@@ -2474,6 +2476,8 @@ export default function Home() {
   function openCategory(categoryName: string) {
     setActiveCategory(categoryName);
     setProductSearch("");
+    setCatalogueBudget("any");
+    setCatalogueBrand("all");
     setShortlistOnly(false);
     setCompareNotice("");
   }
@@ -2497,6 +2501,8 @@ export default function Home() {
     }
 
     setShortlistOnly(false);
+    setCatalogueBudget("any");
+    setCatalogueBrand("all");
     setCompareNotice("");
     document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -2541,8 +2547,10 @@ export default function Home() {
     const filtered = demoProducts.filter((product) => {
       const matchesCategory = activeCategory === "All products" || product.category === activeCategory;
       const matchesTerm = !matchingIds || matchingIds.has(product.id);
+      const matchesBudget = catalogueBudget === "any" || product.price <= Number(catalogueBudget);
+      const matchesBrand = catalogueBrand === "all" || product.brand === catalogueBrand;
       const matchesShortlist = !shortlistOnly || shortlist.includes(product.id);
-      return matchesCategory && matchesTerm && matchesShortlist;
+      return matchesCategory && matchesTerm && matchesBudget && matchesBrand && matchesShortlist;
     });
 
     if (productSort === "price-low") filtered.sort((a, b) => a.price - b.price);
@@ -2553,7 +2561,7 @@ export default function Home() {
       filtered.sort((a, b) => (rank.get(a.id) ?? 9999) - (rank.get(b.id) ?? 9999));
     }
     return filtered;
-  }, [activeCategory, productSearch, productSort, shortlist, shortlistOnly]);
+  }, [activeCategory, productSearch, productSort, catalogueBudget, catalogueBrand, shortlist, shortlistOnly]);
 
 
   const finderMatches = useMemo(() => {
@@ -2627,6 +2635,9 @@ export default function Home() {
   const visibleFinderMatches = finderMatches.slice(0, finderVisibleCount);
   const selectedProductData = demoProducts.find((product) => product.id === selectedProduct);
   const compareProducts = demoProducts.filter((product) => compareSelection.includes(product.id));
+  const catalogueBrands = [...new Set(demoProducts
+    .filter((product) => activeCategory === "All products" || product.category === activeCategory)
+    .map((product) => product.brand))].sort();
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -2649,7 +2660,7 @@ export default function Home() {
           <a href="#categories" onClick={closeMenu}>Categories <ChevronDown size={14} /></a>
           <a href="#finder" onClick={closeMenu}>Smart Finder</a>
           <a href="#categories" onClick={closeMenu}>Browse products</a>
-          <a href="#categories" onClick={() => { setActiveCategory("All products"); setProductSearch(""); setShortlistOnly(true); setCompareOpen(false); closeMenu(); }}>Saved ({shortlist.length})</a>
+          <a href="#categories" onClick={() => { setActiveCategory("All products"); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(true); setCompareOpen(false); closeMenu(); }}>Saved ({shortlist.length})</a>
           <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
           <a href="#finder" onClick={closeMenu}>AI Guide</a>
           <a href="#footer" onClick={closeMenu}>More <ChevronDown size={14} /></a>
@@ -2938,7 +2949,7 @@ export default function Home() {
         ) : (
           <div className="category-catalogue" id="products" data-category={activeCategory.toLowerCase().replace(/[^a-z]+/g, "-")} aria-live="polite">
             <div className="catalogue-topline">
-              <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setQuery(""); setProductSearch(""); setShortlistOnly(false); setCompareOpen(false); setCompareNotice(""); }}>
+              <button type="button" className="catalogue-back" onClick={() => { setActiveCategory(null); setQuery(""); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(false); setCompareOpen(false); setCompareNotice(""); }}>
                 <ArrowRight size={15} /> All categories
               </button>
               <span className="catalogue-count">{visibleProducts.length} of {demoProducts.filter((product) => activeCategory === "All products" || product.category === activeCategory).length} items shown</span>
@@ -2959,6 +2970,17 @@ export default function Home() {
                 <option value="featured">Featured</option>
                 <option value="price-low">Price: low to high</option>
                 <option value="price-high">Price: high to low</option>
+              </select>
+              <select aria-label="Filter by sample budget" value={catalogueBudget} onChange={(event) => setCatalogueBudget(event.target.value)}>
+                <option value="any">Any budget</option>
+                <option value="500">Under ₹500</option>
+                <option value="1000">Under ₹1,000</option>
+                <option value="2000">Under ₹2,000</option>
+                <option value="5000">Under ₹5,000</option>
+              </select>
+              <select aria-label="Filter by brand" value={catalogueBrand} onChange={(event) => setCatalogueBrand(event.target.value)}>
+                <option value="all">All brands</option>
+                {catalogueBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
               </select>
               <button
                 type="button"
