@@ -2485,23 +2485,26 @@ export default function Home() {
   function runGlobalSearch(value: string) {
     const searchTerm = value.trim();
     setQuery(searchTerm);
+    const budgetMatch = searchTerm.match(/\b(?:under|below|less than|up to|upto|max(?:imum)?)\s*(?:₹|rs\.?)?\s*([\d,]+)/i);
+    const budgetValue = budgetMatch ? Number(budgetMatch[1].replace(/,/g, "")) : null;
+    const productQuery = budgetMatch ? searchTerm.replace(budgetMatch[0], "").trim() : searchTerm;
     const exactMatch = categories.find((category) =>
-      category.name.toLowerCase() === searchTerm.toLowerCase()
+      category.name.toLowerCase() === productQuery.toLowerCase()
     );
 
     if (!searchTerm) {
       setActiveCategory(null);
       setProductSearch("");
-    } else if (exactMatch) {
+    } else if (exactMatch && budgetValue === null) {
       setActiveCategory(exactMatch.name);
       setProductSearch("");
     } else {
       setActiveCategory("All products");
-      setProductSearch(searchTerm);
+      setProductSearch(productQuery);
     }
 
     setShortlistOnly(false);
-    setCatalogueBudget("any");
+    setCatalogueBudget(budgetValue !== null && Number.isFinite(budgetValue) && budgetValue >= 0 ? String(budgetValue) : "any");
     setCatalogueBrand("all");
     setCompareNotice("");
     document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" });
@@ -2973,6 +2976,9 @@ export default function Home() {
               </select>
               <select aria-label="Filter by sample budget" value={catalogueBudget} onChange={(event) => setCatalogueBudget(event.target.value)}>
                 <option value="any">Any budget</option>
+                {catalogueBudget !== "any" && !["500", "1000", "2000", "5000"].includes(catalogueBudget) && (
+                  <option value={catalogueBudget}>Under ₹{Number(catalogueBudget).toLocaleString("en-IN")}</option>
+                )}
                 <option value="500">Under ₹500</option>
                 <option value="1000">Under ₹1,000</option>
                 <option value="2000">Under ₹2,000</option>
@@ -2987,7 +2993,7 @@ export default function Home() {
                 className={shortlistOnly ? "catalogue-toggle active" : "catalogue-toggle"}
                 onClick={() => setShortlistOnly((current) => !current)}
               >
-                <Heart size={15} /> {shortlistOnly ? "Showing shortlist" : "My shortlist"} ({shortlist.filter((id) => demoProducts.some((product) => product.id === id && product.category === activeCategory)).length})
+                <Heart size={15} /> {shortlistOnly ? "Showing shortlist" : "My shortlist"} ({shortlist.filter((id) => demoProducts.some((product) => product.id === id && (activeCategory === "All products" || product.category === activeCategory))).length})
               </button>
               <button type="button" className="catalogue-toggle compare-toggle" onClick={() => setCompareOpen((current) => !current)}>
                 <SlidersHorizontal size={15} /> Compare ({compareSelection.length})
@@ -3063,8 +3069,8 @@ export default function Home() {
             {visibleProducts.length === 0 && (
               <div className="empty-search">
                 {shortlistOnly
-                  ? "No shortlisted products in this category yet. Add a product to your shortlist first."
-                  : "No demo products match this search. Try another name or colour."}
+                  ? "No saved products yet. Save an item from any product card to build your shortlist."
+                  : "No demo products match these filters. Try another search, brand or budget."}
               </div>
             )}
             <p className="products-disclaimer">DEMO DATA ONLY · Fictional names, brands and sample prices · Category images are editorial inspiration, not exact product photos · No real stock, retailer links or availability</p>
