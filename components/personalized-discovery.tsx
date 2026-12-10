@@ -37,6 +37,15 @@ const RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const MAX_EVENTS = 250;
 const MEMORY_EVENT_NAME = "shopintel:memory-updated";
 
+const categoryImages: Record<string, string> = {
+  Fashion: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85",
+  Footwear: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85",
+  Electronics: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=85",
+  Beauty: "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=1200&q=85",
+  "Home & Living": "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1200&q=85",
+  Accessories: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85",
+};
+
 const emptyMemory: MemorySnapshot = { enabled: true, events: [] };
 
 function readMemory(): MemorySnapshot {
@@ -360,10 +369,16 @@ export default function PersonalizedDiscovery({
             <div className={styles.productGrid}>
               {recommendations.map((product) => (
                 <article className={styles.productCard} key={product.id}>
-                  <div className={styles.productArtwork} data-category={product.category}>
+                  <div
+                    className={styles.productArtwork}
+                    data-category={product.category}
+                    style={{
+                      backgroundImage: `linear-gradient(180deg, rgba(10,10,10,.10), rgba(10,10,10,.24)), url("${categoryImages[product.category ?? ""] ?? categoryImages.Fashion}")`,
+                    }}
+                  >
                     <span className={styles.artIndex}>SHOPINTEL / DISCOVERY</span>
                     <strong>{(product.category ?? "Other") === "Home & Living" ? "H/L" : (product.category ?? "Other").slice(0, 2).toUpperCase()}</strong>
-                    <span className={styles.artCategory}>{product.category ?? "Other"}</span>
+                    <span className={styles.artCategory}>{product.category ?? "Other"} · Category visual</span>
                   </div>
                   <div className={styles.productContent}>
                     <div className={styles.productMeta}><span>{product.brand}</span><span>{product.category}</span></div>
@@ -404,7 +419,7 @@ export default function PersonalizedDiscovery({
                 </article>
               ))}
             </div>
-            <p className={styles.privacyNote}><ShieldCheck size={13} /> Your memory stays in this browser. You can erase its saved activity anytime.</p>
+            <p className={styles.privacyNote}><ShieldCheck size={13} /> Your memory stays in this browser. You can erase its saved activity anytime. Recommendations currently use illustrative demo listings and sample prices.</p>
           </>
         ) : (
           <div className={styles.learningState}>
