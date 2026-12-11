@@ -12,6 +12,7 @@ ShopIntel is a shopping-discovery and decision-support experience. It is designe
 - Compare up to three products by category, sample price, use case, features and selected colour.
 - Saved products that persist in the current browser.
 - Named Saved Collections for organising products into lists; add an item to multiple lists and reopen a list as its own catalogue view.
+- Price Intelligence watchlist with per-product target prices and manually recorded retailer observations, including a lowest-entered-price comparison and dated observation history.
 - Shopping Memory that learns from searches, product views, time spent, saves and comparisons.
 - Personalised recommendations and a recently explored row based on local activity.
 - Mobile navigation and responsive layouts.
@@ -20,7 +21,7 @@ ShopIntel is a shopping-discovery and decision-support experience. It is designe
 
 The current catalogue contains illustrative demo listings, fictional brands and sample prices. Editorial category images are used as inspiration; they are not exact product photographs.
 
-ShopIntel is **not yet connected** to live retailer feeds, verified prices, stock availability, checkout or affiliate tracking. Smart Finder is currently a local catalogue-ranking feature, not a connected AI model. Search history, Shopping Memory events, saved product IDs and named collections are stored in the browser's local storage on that device. They are not synced to an account or cloud database. Shopping Memory can be cleared from the discovery section.
+ShopIntel is **not yet connected** to live retailer feeds, verified prices, stock availability, checkout or affiliate tracking. Price-watch observations are manually entered by the user, stored locally, and are not independently verified; target status against catalogue prices uses fictional sample data. There are no automatic retailer checks, price-drop notifications or live price-history charts yet. Smart Finder is currently a local catalogue-ranking feature, not a connected AI model. Search history, Shopping Memory events, saved product IDs, named collections and price watches are stored in the browser's local storage on that device. They are not synced to an account or cloud database. Shopping Memory can be cleared from the discovery section.
 
 Do not present demo prices, sample brands or availability as live retailer information.
 
