@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from
 import {
   ArrowRight, ArrowUpRight, Search, Menu, X, ChevronDown, ChevronLeft, ChevronRight,
   CheckCircle2, Zap, ShieldCheck, BrainCircuit, Heart, Sparkles, SlidersHorizontal,
-  FolderHeart, FolderPlus, BookmarkPlus,
+  FolderHeart, FolderPlus, BookmarkPlus, BellRing, TrendingDown, History, Target,
 } from "lucide-react";
 import { searchProductList } from "@/lib/catalog-search";
 import PersonalizedDiscovery from "@/components/personalized-discovery";
@@ -15,6 +15,18 @@ type SavedCollection = {
   name: string;
   productIds: string[];
   createdAt: number;
+};
+
+type PriceObservation = {
+  retailer: string;
+  price: number;
+  recordedAt: number;
+};
+
+type PriceWatch = {
+  productId: string;
+  targetPrice: string;
+  observations: PriceObservation[];
 };
 
 const categories = [
@@ -2419,6 +2431,10 @@ export default function Home() {
   const [collectionNotice, setCollectionNotice] = useState("");
   const [collectionModalProductId, setCollectionModalProductId] = useState<string | null>(null);
   const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null);
+  const [priceWatches, setPriceWatches] = useState<PriceWatch[]>([]);
+  const [priceWatchesHydrated, setPriceWatchesHydrated] = useState(false);
+  const [offerDrafts, setOfferDrafts] = useState<Record<string, { retailer: string; price: string }>>({});
+  const [priceNotice, setPriceNotice] = useState("");
   const [shortlistOnly, setShortlistOnly] = useState(false);
   const [selectedColours, setSelectedColours] = useState<Record<string, string>>({});
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
@@ -2483,6 +2499,45 @@ export default function Home() {
       // Keep the current collections in memory when browser storage is unavailable.
     }
   }, [collections, collectionsHydrated]);
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("shopintel:price-watches:v1") ?? "[]") as unknown;
+      if (Array.isArray(stored)) {
+        setPriceWatches(stored
+          .filter((item): item is PriceWatch =>
+            Boolean(item && typeof item === "object" &&
+              typeof item.productId === "string" &&
+              typeof item.targetPrice === "string" &&
+              Array.isArray(item.observations) &&
+              demoProducts.some((product) => product.id === item.productId))
+          )
+          .map((item) => ({
+            ...item,
+            observations: item.observations.filter((observation): observation is PriceObservation =>
+              Boolean(observation && typeof observation === "object" &&
+                typeof observation.retailer === "string" &&
+                typeof observation.price === "number" && Number.isFinite(observation.price) &&
+                typeof observation.recordedAt === "number")
+            ),
+          }))
+        );
+      }
+    } catch {
+      // Keep the price watchlist available in memory if browser storage cannot be read.
+    } finally {
+      setPriceWatchesHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!priceWatchesHydrated) return;
+    try {
+      window.localStorage.setItem("shopintel:price-watches:v1", JSON.stringify(priceWatches));
+    } catch {
+      // Keep the current watchlist in memory when browser storage is unavailable.
+    }
+  }, [priceWatches, priceWatchesHydrated]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -2568,6 +2623,39 @@ export default function Home() {
   function handleFinderSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFinderResult(true);
+  }
+
+  function togglePriceWatch(productId: string) {
+    setPriceWatches((current) => {
+      if (current.some((watch) => watch.productId === productId)) {
+        return current.filter((watch) => watch.productId !== productId);
+      }
+      return [...current, { productId, targetPrice: "", observations: [] }];
+    });
+    setPriceNotice("");
+  }
+
+  function updatePriceTarget(productId: string, targetPrice: string) {
+    setPriceWatches((current) => current.map((watch) =>
+      watch.productId === productId ? { ...watch, targetPrice } : watch
+    ));
+  }
+
+  function recordPriceObservation(productId: string) {
+    const draft = offerDrafts[productId];
+    const retailer = draft?.retailer.trim() ?? "";
+    const price = Number(draft?.price);
+    if (!retailer || !Number.isFinite(price) || price <= 0) {
+      setPriceNotice("Enter a retailer name and a valid price above ₹0.");
+      return;
+    }
+    setPriceWatches((current) => current.map((watch) =>
+      watch.productId === productId
+        ? { ...watch, observations: [...watch.observations, { retailer, price, recordedAt: Date.now() }].slice(-40) }
+        : watch
+    ));
+    setOfferDrafts((current) => ({ ...current, [productId]: { retailer: "", price: "" } }));
+    setPriceNotice("Price observation saved. It is user-entered and not independently verified.");
   }
 
   function toggleShortlist(productId: string) {
@@ -2772,6 +2860,7 @@ export default function Home() {
           <a href="#finder" onClick={closeMenu}>Smart Finder</a>
           <a href="#categories" onClick={showAllCategories}>Browse products</a>
           <a href="#collections" onClick={closeMenu}>Collections ({collections.length})</a>
+          <a href="#price-intelligence" onClick={closeMenu}>Price watch ({priceWatches.length})</a>
           <a href="#categories" onClick={() => { setActiveCategory("All products"); setActiveCollectionId(null); setProductSearch(""); setCatalogueBudget("any"); setCatalogueBrand("all"); setShortlistOnly(true); setCompareOpen(false); closeMenu(); }}>Saved ({shortlist.length})</a>
           <a href="#categories" onClick={() => { setCompareOpen(true); closeMenu(); }}>Compare</a>
           <a href="#finder" onClick={closeMenu}>Shopping guide</a>
@@ -2889,6 +2978,74 @@ export default function Home() {
         ) : (
           <div className="collections-empty">Loading your collections…</div>
         )}
+      </section>
+
+      <section className="price-intelligence-section" id="price-intelligence">
+        <div className="price-intelligence-heading">
+          <div>
+            <span className="section-kicker">PRICE INTELLIGENCE</span>
+            <h2>Watch prices.<br /><em>Choose with context.</em></h2>
+            <p>Set a target for a product and keep your own retailer price observations together. Your watchlist stays in this browser.</p>
+          </div>
+          <div className="price-intelligence-summary">
+            <span><Target size={16} /> {priceWatches.length} watched</span>
+            <span><History size={16} /> {priceWatches.reduce((total, watch) => total + watch.observations.length, 0)} observations</span>
+          </div>
+        </div>
+        <div className="price-intelligence-notice">
+          <BellRing size={17} />
+          <p><strong>Data status:</strong> Catalogue prices are fictional samples. Retailer observations below are entered by you, not fetched or verified by ShopIntel. Automatic live price tracking and notifications are not connected yet.</p>
+        </div>
+        {priceNotice && <p className="price-watch-notice" role="status">{priceNotice}</p>}
+        {priceWatchesHydrated && priceWatches.length > 0 ? (
+          <div className="price-watch-list">
+            {priceWatches.map((watch) => {
+              const product = demoProducts.find((item) => item.id === watch.productId);
+              if (!product) return null;
+              const target = Number(watch.targetPrice);
+              const hasTarget = watch.targetPrice.trim() !== "" && Number.isFinite(target) && target > 0;
+              const targetReached = hasTarget && product.price <= target;
+              const lowestObservation = watch.observations.length
+                ? [...watch.observations].sort((a, b) => a.price - b.price)[0]
+                : null;
+              const draft = offerDrafts[product.id] ?? { retailer: "", price: "" };
+              return (
+                <article className="price-watch-card" key={watch.productId}>
+                  <div className="price-watch-product">
+                    <span className="price-watch-category">{product.category}</span>
+                    <h3>{product.name}</h3>
+                    <p>{product.brand} · Sample catalogue reference</p>
+                    <div className="price-watch-current"><strong>₹{product.price.toLocaleString("en-IN")}</strong><span>Sample price</span></div>
+                  </div>
+                  <div className="price-watch-target">
+                    <label htmlFor={"price-target-" + product.id}>Your target price</label>
+                    <div><span>₹</span><input id={"price-target-" + product.id} type="number" min="1" step="1" placeholder="Set target" value={watch.targetPrice} onChange={(event) => updatePriceTarget(product.id, event.target.value)} /></div>
+                    {targetReached
+                      ? <small className="price-target-state"><CheckCircle2 size={13} /> Sample price is at or below your target</small>
+                      : <small>Target status uses sample price only</small>}
+                  </div>
+                  <div className="price-watch-observations">
+                    <div className="price-observation-heading"><strong><History size={14} /> Your price observations</strong><span>{watch.observations.length} saved</span></div>
+                    {lowestObservation && <p className="price-lowest-observation"><TrendingDown size={14} /> Lowest entered: <strong>₹{lowestObservation.price.toLocaleString("en-IN")}</strong> at {lowestObservation.retailer}</p>}
+                    {watch.observations.length > 0 ? (
+                      <ul>{[...watch.observations].sort((a, b) => b.recordedAt - a.recordedAt).slice(0, 3).map((observation, index) => (
+                        <li key={observation.recordedAt + "-" + index}><span>{observation.retailer}</span><strong>₹{observation.price.toLocaleString("en-IN")}</strong><time>{new Date(observation.recordedAt).toLocaleDateString("en-IN")}</time></li>
+                      ))}</ul>
+                    ) : <p className="price-observation-empty">No retailer observations yet. Add a price you have checked.</p>}
+                    <div className="price-observation-entry">
+                      <input aria-label={"Retailer name for " + product.name} placeholder="Retailer name" value={draft.retailer} onChange={(event) => setOfferDrafts((current) => ({ ...current, [product.id]: { ...draft, retailer: event.target.value } }))} />
+                      <input aria-label={"Observed price for " + product.name} type="number" min="1" step="1" placeholder="Price ₹" value={draft.price} onChange={(event) => setOfferDrafts((current) => ({ ...current, [product.id]: { ...draft, price: event.target.value } }))} />
+                      <button type="button" onClick={() => recordPriceObservation(product.id)}>Save observation</button>
+                    </div>
+                  </div>
+                  <button type="button" className="price-watch-remove" onClick={() => togglePriceWatch(product.id)} aria-label={"Remove " + product.name + " from price watchlist"}>Remove</button>
+                </article>
+              );
+            })}
+          </div>
+        ) : priceWatchesHydrated ? (
+          <div className="price-watch-empty"><Target size={22} /><div><strong>Your price watchlist is empty.</strong><p>Open a product in the catalogue and choose “Watch price” to start tracking it.</p></div></div>
+        ) : <div className="price-watch-empty">Loading your price watchlist…</div>}
       </section>
 
       <section className="finder-section" id="finder">
@@ -3235,6 +3392,9 @@ export default function Home() {
                         <button type="button" className="collection-product-button" onClick={() => { setCollectionModalProductId(product.id); setCollectionNotice(""); }}>
                           <BookmarkPlus size={13} /> Add to list
                         </button>
+                        <button type="button" className={priceWatches.some((watch) => watch.productId === product.id) ? "price-watch-button active" : "price-watch-button"} onClick={() => togglePriceWatch(product.id)}>
+                          <Target size={13} /> {priceWatches.some((watch) => watch.productId === product.id) ? "Watching price" : "Watch price"}
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -3309,6 +3469,7 @@ export default function Home() {
               <button type="button" className="shortlist-button" onClick={() => toggleShortlist(selectedProductData.id)}>{shortlist.includes(selectedProductData.id) ? "♥ Shortlisted" : "+ Add to shortlist"}</button>
               <button type="button" className="compare-product-button" onClick={() => toggleCompare(selectedProductData.id)}>{compareSelection.includes(selectedProductData.id) ? "✓ Comparing" : "⇄ Add to compare"}</button>
               <button type="button" className="collection-product-button" onClick={() => { setCollectionModalProductId(selectedProductData.id); setCollectionNotice(""); }}><BookmarkPlus size={13} /> Add to list</button>
+              <button type="button" className={priceWatches.some((watch) => watch.productId === selectedProductData.id) ? "price-watch-button active" : "price-watch-button"} onClick={() => { togglePriceWatch(selectedProductData.id); setSelectedProduct(null); document.getElementById("price-intelligence")?.scrollIntoView({ behavior: "smooth" }); }}><Target size={13} /> {priceWatches.some((watch) => watch.productId === selectedProductData.id) ? "Watching price" : "Watch price"}</button>
             </div>
           </section>
         </div>
